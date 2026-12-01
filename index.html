@@ -1,44 +1,34 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FAF5E8">
-<title>棋譜ノート - ぴよ将棋風</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 54,18 58,60 6,60 10,18' fill='%23F7E8C8' stroke='%238A5A2B' stroke-width='4'/><text x='32' y='45' font-size='28' text-anchor='middle' fill='%232B1E12' font-family='serif' font-weight='bold'>玉</text></svg>">
 <style>
 :root {
-  --bg: #FAF5E8;
-  --card: #FFFFFF;
-  --card-soft: #FFFDF7;
-  --text: #2E2318;
-  --text-sub: #7A6B5D;
-  --accent: #F28C28;
-  --accent-dark: #D97714;
-  --accent-soft: #FFF0DF;
-  --border: #E5DAC6;
-  --green: #3FA36C;
-  --green-soft: #E5F6EC;
-  --red: #C82828;
-  --board-bg: #F8ECD2;
-  --board-line: #8C6D46;
-  --tray-bg: #F3E4C2;
-  --piece-bg: #FFFDF5;
-  --piece-border: #D9C398;
-  --last-move: rgba(244, 150, 90, 0.32);
-  --selected-sq: rgba(242, 140, 40, 0.36);
-  --legal-dot: rgba(242, 140, 40, 0.55);
+  --bg: #ECE7DC;
+  --card: #F6F3EB;
+  --card-soft: #F2EDE2;
+  --text: #3A3027;
+  --text-sub: #7A6E61;
+  --accent: #C8824B;
+  --accent-dark: #A66837;
+  --accent-soft: #EFE1D1;
+  --border: #D9D0BF;
+  --green: #5B8C6E;
+  --green-soft: #E3EDE6;
+  --red: #A84040;
+  --board-bg: #E7DFCA;
+  --board-line: #8C7960;
+  --tray-bg: #DFD5BC;
+  --piece-bg: #F7F3E8;
+  --piece-border: #CBBCA0;
+  --last-move: rgba(200, 130, 75, 0.24);
+  --selected-sq: rgba(200, 130, 75, 0.30);
+  --legal-dot: rgba(185, 118, 65, 0.48);
 }
 
 body.board-standard {
-  --board-bg: #E7C382;
-  --board-line: #6E4E28;
-  --tray-bg: #DFB974;
-  --piece-bg: #FAF0D7;
-  --piece-border: #BA9658;
-  --last-move: rgba(242, 130, 40, 0.42);
+  --board-bg: #D9C6A3;
+  --board-line: #755E42;
+  --tray-bg: #CEBA95;
+  --piece-bg: #F3EAD6;
+  --piece-border: #B39D78;
+  --last-move: rgba(190, 120, 62, 0.32);
 }
 
 * {
@@ -105,7 +95,7 @@ html, body {
 .icon-btn:active { background: var(--accent-soft); }
 
 .move-title {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -121,13 +111,13 @@ html, body {
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #EAE4D7;
+  background: #DFD8CA;
   color: var(--text-sub);
   white-space: nowrap;
 }
-.save-badge.saved { background: var(--green); color: #fff; }
-.save-badge.saving { background: var(--accent); color: #fff; }
-.save-badge.error { background: var(--red); color: #fff; }
+.save-badge.saved { background: var(--green); color: #F7F5F0; }
+.save-badge.saving { background: var(--accent); color: #F7F5F0; }
+.save-badge.error { background: var(--red); color: #F7F5F0; }
 
 /* Main Play Area */
 .play-area {
@@ -135,16 +125,18 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 0 10px 6px;
+  padding: 2px 10px 8px;
   gap: 6px;
   min-height: 0;
+  overflow: hidden;
 }
 
 /* Player Bar & Captured Tray */
 .player-block {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  flex-shrink: 0;
 }
 
 .player-row {
@@ -164,11 +156,11 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 8px;
-  background: #EFE7D6;
+  background: #E2DACB;
   color: var(--text);
   border: 1.5px solid transparent;
   transition: all 0.15s ease;
@@ -176,16 +168,16 @@ html, body {
 
 .nameplate.active-turn {
   background: var(--accent);
-  color: #fff;
-  box-shadow: 0 2px 6px rgba(242, 140, 40, 0.32);
+  color: #FAF7F2;
+  box-shadow: 0 1px 4px rgba(166, 104, 55, 0.22);
 }
 
 .hand-tray {
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
-  padding: 4px 8px;
+  min-height: 36px;
+  padding: 3px 8px;
   background: var(--tray-bg);
   border: 1.5px solid var(--board-line);
   border-radius: 8px;
@@ -194,7 +186,7 @@ html, body {
 
 .hand-empty {
   font-size: 12px;
-  color: #9D8866;
+  color: #8C7E6B;
 }
 
 .hand-piece {
@@ -202,35 +194,35 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  height: 32px;
+  min-width: 30px;
+  height: 30px;
   padding: 0 4px;
   background: var(--piece-bg);
   border: 1.5px solid var(--piece-border);
   border-radius: 5px;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
   font-weight: 800;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--text);
   cursor: pointer;
   flex-shrink: 0;
 }
 .hand-piece.two-char {
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1.05;
   flex-direction: column;
 }
 .hand-piece.selected {
   background: var(--accent-soft);
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(242, 140, 40, 0.35);
+  box-shadow: 0 0 0 2px rgba(200, 130, 75, 0.30);
 }
 .hand-count {
   position: absolute;
   top: -5px;
   right: -5px;
   background: var(--text);
-  color: #fff;
+  color: #F7F5F0;
   font-family: -apple-system, sans-serif;
   font-size: 10px;
   font-weight: 800;
@@ -243,17 +235,17 @@ html, body {
   padding: 0 3px;
 }
 
-/* Shogi Board */
+/* Shogi Board (画面高さに自動フィットして上下の重なりを防止) */
 .board-outer {
-  width: 100%;
-  max-width: min(100%, 420px);
+  width: min(100%, 400px, calc((100dvh - 285px) * 0.94));
   margin: 0 auto;
+  flex-shrink: 0;
 }
 
 .board-grid-wrap {
   display: grid;
-  grid-template-columns: 1fr 16px;
-  grid-template-rows: 16px 1fr;
+  grid-template-columns: 1fr 15px;
+  grid-template-rows: 15px 1fr;
   gap: 2px;
 }
 
@@ -281,7 +273,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
-  aspect-ratio: 9 / 9.7;
+  aspect-ratio: 9 / 9.5;
   background: var(--board-bg);
   border: 2px solid var(--board-line);
   border-radius: 3px;
@@ -306,8 +298,8 @@ html, body {
 
 .sq.legal::after {
   content: '';
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--legal-dot);
   position: absolute;
@@ -318,7 +310,7 @@ html, body {
   height: calc(100% - 4px);
   border-radius: 4px;
   background: transparent;
-  border: 2.5px solid var(--accent);
+  border: 2px solid var(--accent);
 }
 
 .piece {
@@ -329,19 +321,19 @@ html, body {
   justify-content: center;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
   font-weight: 800;
-  font-size: clamp(16px, 5.2vw, 23px);
+  font-size: clamp(15px, 4.8vw, 21px);
   line-height: 1;
-  color: #1F1710;
+  color: #2C231B;
   background: var(--piece-bg);
   border: 1px solid var(--piece-border);
   border-radius: 4px 4px 3px 3px;
   clip-path: polygon(50% 2%, 92% 16%, 98% 98%, 2% 98%, 8% 16%);
-  box-shadow: 0 1px 1px rgba(0,0,0,0.12);
+  box-shadow: 0 1px 1px rgba(44, 35, 27, 0.10);
   pointer-events: none;
 }
 
 .piece.two-char {
-  font-size: clamp(10px, 2.8vw, 13px);
+  font-size: clamp(9.5px, 2.6vw, 12.5px);
   line-height: 1.02;
   flex-direction: column;
   padding-top: 2px;
@@ -355,13 +347,13 @@ html, body {
   transform: rotate(180deg);
 }
 
-/* Bottom Navigation Bar (5 buttons) */
+/* Bottom Navigation Bar (押しやすい大きめボタン＋下部余白) */
 .bottom-bar {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
-  background: var(--card-soft);
+  gap: 7px;
+  padding: 10px 10px max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  background: #E4DEC9;
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -371,25 +363,39 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
+  min-height: 54px;
   padding: 6px 2px;
-  border: none;
-  background: transparent;
+  border: 1px solid #CFC5B2;
+  background: var(--card);
   color: var(--text);
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(58, 48, 39, 0.07);
   cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease;
 }
-.nav-btn:active { background: var(--accent-soft); }
-.nav-btn:disabled { opacity: 0.32; cursor: default; }
-.nav-btn .ico { font-size: 19px; line-height: 1.1; font-weight: 800; }
-.nav-btn .lbl { font-size: 11px; font-weight: 700; }
-.nav-btn.finish-btn { color: var(--accent-dark); }
+.nav-btn:active {
+  transform: scale(0.96);
+  background: var(--accent-soft);
+}
+.nav-btn:disabled {
+  opacity: 0.38;
+  box-shadow: none;
+  cursor: default;
+}
+.nav-btn .ico { font-size: 20px; line-height: 1.1; font-weight: 800; }
+.nav-btn .lbl { font-size: 11px; font-weight: 800; }
+.nav-btn.finish-btn {
+  background: #EFE2D2;
+  border-color: #D4B494;
+  color: var(--accent-dark);
+}
 
 /* Modals & Full Screens */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(30, 20, 10, 0.45);
+  background: rgba(42, 34, 26, 0.42);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: none;
@@ -408,7 +414,7 @@ html, body {
   background: var(--card-soft);
   border-radius: 20px;
   padding: 20px 18px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+  box-shadow: 0 12px 32px rgba(42, 34, 26, 0.20);
   position: relative;
 }
 
@@ -432,7 +438,7 @@ html, body {
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: #EFE7D8;
+  background: #E2DACB;
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
@@ -469,7 +475,7 @@ html, body {
 .screen-body {
   flex: 1;
   overflow-y: auto;
-  padding: 12px 14px max(18px, env(safe-area-inset-bottom));
+  padding: 12px 14px max(22px, env(safe-area-inset-bottom));
 }
 
 /* Form Elements */
@@ -484,7 +490,7 @@ html, body {
   padding: 11px 8px;
   border-radius: 12px;
   border: 1.5px solid var(--border);
-  background: #ECE6DA;
+  background: #E5DFD2;
   color: var(--text);
   font-size: 14px;
   font-weight: 800;
@@ -494,7 +500,7 @@ html, body {
 .pill-btn.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: #FAF7F2;
 }
 
 .matchup-preview {
@@ -502,7 +508,7 @@ html, body {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-sub);
-  background: #F4ECDC;
+  background: #E7E0D1;
   padding: 6px 10px;
   border-radius: 8px;
   margin-bottom: 12px;
@@ -527,7 +533,7 @@ html, body {
   padding: 11px 12px;
   border: 1.5px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   font-size: 15px;
   color: var(--text);
   outline: none;
@@ -547,7 +553,7 @@ html, body {
   border: none;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: #FAF7F2;
   font-size: 16px;
   font-weight: 800;
   cursor: pointer;
@@ -573,7 +579,7 @@ html, body {
   padding: 11px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #F2E7D3;
+  background: #E6DECE;
   color: var(--text);
   font-size: 14px;
   font-weight: 800;
@@ -583,7 +589,7 @@ html, body {
 
 .resume-banner {
   background: var(--green-soft);
-  border: 1px solid #B5DFC7;
+  border: 1px solid #B7CEBF;
   border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 12px;
@@ -592,20 +598,20 @@ html, body {
   justify-content: space-between;
   gap: 8px;
 }
-.resume-banner span { font-size: 12px; font-weight: 700; color: #1E5B38; }
+.resume-banner span { font-size: 12px; font-weight: 700; color: #2E5740; }
 .resume-banner button {
   padding: 6px 12px;
   border: none;
   border-radius: 999px;
   background: var(--green);
-  color: #fff;
+  color: #FAF7F2;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
 }
 
-/* Result Grid (4 buttons parallel) */
+/* Result Grid */
 .result-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -632,13 +638,13 @@ html, body {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid #F3ECE0;
+  border-bottom: 1px solid #EAE3D5;
 }
 .setting-item:last-child { border-bottom: none; padding-bottom: 2px; }
 
 .seg-group {
   display: inline-flex;
-  background: #EFE9DD;
+  background: #E6DFD1;
   border-radius: 10px;
   padding: 3px;
   gap: 3px;
@@ -655,7 +661,7 @@ html, body {
 }
 .seg-btn.active {
   background: var(--accent);
-  color: #fff;
+  color: #FAF7F2;
 }
 
 /* Toggle Switch */
@@ -671,7 +677,7 @@ html, body {
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background: #CFC7B8;
+  background: #C7BEB0;
   transition: 0.2s;
   border-radius: 999px;
 }
@@ -682,7 +688,7 @@ html, body {
   width: 20px;
   left: 3px;
   bottom: 3px;
-  background: #fff;
+  background: #FAF7F2;
   transition: 0.2s;
   border-radius: 50%;
 }
@@ -714,12 +720,12 @@ html, body {
   font-weight: 800;
   padding: 2px 9px;
   border-radius: 999px;
-  background: #E2DBD0;
+  background: #DBD3C5;
   color: var(--text);
 }
-.status-chip.mid { background: var(--accent); color: #fff; }
-.status-chip.win { background: var(--green); color: #fff; }
-.status-chip.lose { background: #6E7B8B; color: #fff; }
+.status-chip.mid { background: var(--accent); color: #FAF7F2; }
+.status-chip.win { background: var(--green); color: #FAF7F2; }
+.status-chip.lose { background: #747D87; color: #FAF7F2; }
 .game-date { font-size: 12px; color: var(--text-sub); }
 .game-vs { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
 .game-card-bottom {
@@ -734,7 +740,7 @@ html, body {
   border-radius: 999px;
   border: none;
   background: var(--accent);
-  color: #fff;
+  color: #FAF7F2;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -807,13 +813,13 @@ html, body {
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   margin-bottom: 12px;
 }
 .kif-row {
   display: flex;
   padding: 8px 12px;
-  border-bottom: 1px solid #F4EDE0;
+  border-bottom: 1px solid #EAE3D5;
   font-size: 14px;
   cursor: pointer;
 }
@@ -838,11 +844,11 @@ html, body {
 /* Toast */
 .toast {
   position: fixed;
-  bottom: 74px;
+  bottom: 92px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(46, 35, 24, 0.92);
-  color: #fff;
+  background: rgba(58, 48, 39, 0.92);
+  color: #FAF7F2;
   padding: 9px 16px;
   border-radius: 999px;
   font-size: 13px;
@@ -853,2281 +859,3 @@ html, body {
 }
 .toast.show { display: block; }
 </style>
-</head>
-<body>
-
-<div class="app-shell">
-  <!-- Top Bar -->
-  <header class="top-bar">
-    <div class="top-left">
-      <button class="icon-btn" id="btnOpenSetup" title="対局設定">☰</button>
-      <div class="move-title" id="moveCounter">0手目</div>
-    </div>
-    <div class="top-right">
-      <span class="save-badge" id="saveBadge">未保存</span>
-      <button class="icon-btn" id="btnOpenSettings" title="設定">⚙</button>
-    </div>
-  </header>
-
-  <!-- Play Area -->
-  <main class="play-area">
-    <!-- Top Player -->
-    <section class="player-block">
-      <div class="player-row">
-        <span class="tray-label">持ち駒</span>
-        <span class="nameplate" id="topNameplate">☖ 後手：相手</span>
-      </div>
-      <div class="hand-tray" id="topHand"></div>
-    </section>
-
-    <!-- Board -->
-    <section class="board-outer">
-      <div class="board-grid-wrap">
-        <div class="col-labels" id="colLabels"></div>
-        <div></div>
-        <div class="board" id="board"></div>
-        <div class="row-labels" id="rowLabels"></div>
-      </div>
-    </section>
-
-    <!-- Bottom Player -->
-    <section class="player-block">
-      <div class="player-row">
-        <span class="tray-label">持ち駒</span>
-        <span class="nameplate" id="bottomNameplate">☗ 先手：ゆいね</span>
-      </div>
-      <div class="hand-tray" id="bottomHand"></div>
-    </section>
-  </main>
-
-  <!-- Bottom 5-Button Navigation -->
-  <nav class="bottom-bar">
-    <button class="nav-btn" id="btnBack">
-      <span class="ico">←</span>
-      <span class="lbl">戻る</span>
-    </button>
-    <button class="nav-btn" id="btnForward">
-      <span class="ico">→</span>
-      <span class="lbl">進む</span>
-    </button>
-    <button class="nav-btn" id="btnFlip">
-      <span class="ico">⇄</span>
-      <span class="lbl">反転</span>
-    </button>
-    <button class="nav-btn" id="btnKif">
-      <span class="ico">📄</span>
-      <span class="lbl">棋譜</span>
-    </button>
-    <button class="nav-btn finish-btn" id="btnFinish">
-      <span class="ico">🔔</span>
-      <span class="lbl">終局</span>
-    </button>
-  </nav>
-</div>
-
-<!-- 1. 対局設定モーダル -->
-<div class="overlay open" id="setupModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <button class="icon-btn" id="btnSetupSettings" title="設定" style="width:32px;height:32px;font-size:16px;">⚙</button>
-      <h2 class="modal-title">対局設定</h2>
-      <button class="close-x" id="btnCloseSetup">✕</button>
-    </div>
-
-    <div class="resume-banner" id="localResumeBanner" style="display:none;">
-      <span id="localResumeText">前回の対局データがあります</span>
-      <button id="btnLocalResume">続きへ</button>
-    </div>
-
-    <div class="side-toggle">
-      <button class="pill-btn active" id="btnSideSente">☗ 自分が先手</button>
-      <button class="pill-btn" id="btnSideGote">☖ 自分が後手</button>
-    </div>
-
-    <div class="matchup-preview" id="matchupPreview">☗ 先手：ゆいね vs ☖ 後手：相手</div>
-
-    <div class="field-row">
-      <label class="field-label" for="handicapSelect">手合割</label>
-      <select class="select-box" id="handicapSelect">
-        <option value="平手">平手</option>
-        <option value="香落ち">香落ち</option>
-        <option value="右香落ち">右香落ち</option>
-        <option value="角落ち">角落ち</option>
-        <option value="飛車落ち">飛車落ち</option>
-        <option value="飛香落ち">飛香落ち</option>
-        <option value="二枚落ち">二枚落ち</option>
-        <option value="四枚落ち">四枚落ち</option>
-        <option value="六枚落ち">六枚落ち</option>
-        <option value="八枚落ち">八枚落ち</option>
-        <option value="十枚落ち">十枚落ち</option>
-      </select>
-    </div>
-
-    <div style="margin-bottom:10px;">
-      <input type="text" class="input-box" id="opponentInput" placeholder="相手の名前を入力">
-    </div>
-
-    <button class="btn-primary" id="btnStartGame">対局開始</button>
-    <button class="btn-outline" id="btnStartEditor">局面編集して開始</button>
-    <button class="btn-beige" id="btnOpenResume">📂 保存済みの対局から再開</button>
-  </div>
-</div>
-
-<!-- 2. 終局・記録モーダル -->
-<div class="overlay" id="finishModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div style="width:32px;"></div>
-      <h2 class="modal-title">終局・記録</h2>
-      <button class="close-x" id="btnCloseFinish">✕</button>
-    </div>
-
-    <div class="result-grid" id="resultGrid">
-      <button class="pill-btn active" data-result="勝ち">勝ち</button>
-      <button class="pill-btn" data-result="負け">負け</button>
-      <button class="pill-btn" data-result="千日手">千日手</button>
-      <button class="pill-btn" data-result="途中">途中</button>
-    </div>
-
-    <div style="margin-bottom:12px;">
-      <label class="field-label" style="display:block;margin-bottom:6px;">メモ（戦型・感想など）</label>
-      <input type="text" class="input-box" id="memoInput" placeholder="例：四間飛車、中盤の角交換">
-    </div>
-
-    <button class="btn-primary" id="btnConfirmFinish">保存・メール通知</button>
-  </div>
-</div>
-
-<!-- 3. 成／不成モーダル -->
-<div class="overlay" id="promoModal">
-  <div class="modal-card" style="max-width:300px;text-align:center;">
-    <h2 class="modal-title" style="margin-bottom:6px;">成りますか？</h2>
-    <div class="promo-btns">
-      <button class="btn-primary" id="btnPromoYes" style="margin:0;">成る</button>
-      <button class="btn-outline" id="btnPromoNo" style="margin:0;">成らず</button>
-    </div>
-  </div>
-</div>
-
-<!-- 4. 手順上書き確認モーダル -->
-<div class="overlay" id="overwriteModal">
-  <div class="modal-card" style="max-width:330px;text-align:center;">
-    <h2 class="modal-title" style="margin-bottom:8px;">手順を上書きしますか？</h2>
-    <p id="overwriteMsg" style="font-size:13px;color:var(--text-sub);margin:0 0 12px;"></p>
-    <div class="promo-btns">
-      <button class="btn-primary" id="btnOverwriteYes" style="margin:0;">上書きする</button>
-      <button class="btn-outline" id="btnOverwriteNo" style="margin:0;">キャンセル</button>
-    </div>
-  </div>
-</div>
-
-<!-- 5. 棋譜確認モーダル -->
-<div class="overlay" id="kifModal">
-  <div class="modal-card">
-    <div class="modal-header">
-      <div style="width:32px;"></div>
-      <h2 class="modal-title">棋譜</h2>
-      <button class="close-x" id="btnCloseKif">✕</button>
-    </div>
-    <div class="kif-list" id="kifList"></div>
-    <button class="btn-primary" id="btnCopyKif" style="margin-top:0;">KIFテキストをコピー</button>
-    <a id="driveFileLink" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--accent-dark);">Googleドライブのファイルを開く ↗</a>
-  </div>
-</div>
-
-<!-- 6. 保存済みの対局から再開画面 -->
-<div class="screen" id="resumeScreen">
-  <div class="screen-header">
-    <button class="icon-btn" id="btnBackFromResume">←</button>
-    <h2 class="screen-title">保存済みの対局</h2>
-    <button class="icon-btn" id="btnReloadGames" title="再読込">↻</button>
-  </div>
-  <div class="screen-body">
-    <div class="filter-tabs" id="resumeTabs">
-      <button class="pill-btn" data-filter="all" style="padding:8px 4px;font-size:13px;">すべて</button>
-      <button class="pill-btn active" data-filter="mid" style="padding:8px 4px;font-size:13px;">途中</button>
-      <button class="pill-btn" data-filter="done" style="padding:8px 4px;font-size:13px;">終局済</button>
-    </div>
-    <div id="resumeListContainer"></div>
-  </div>
-</div>
-
-<!-- 7. 局面編集画面 -->
-<div class="screen" id="editorScreen">
-  <div class="screen-header">
-    <button class="icon-btn" id="btnBackFromEditor">←</button>
-    <h2 class="screen-title">局面編集</h2>
-    <div style="width:36px;"></div>
-  </div>
-  <div class="screen-body" style="padding-top:8px;">
-    <div class="side-toggle" style="margin-bottom:8px;">
-      <button class="pill-btn active" id="edTurnSente" style="padding:8px;">先手番</button>
-      <button class="pill-btn" id="edTurnGote" style="padding:8px;">後手番</button>
-    </div>
-
-    <div class="editor-presets">
-      <button class="preset-btn" id="edPresetHirate">平手</button>
-      <button class="preset-btn" id="edPresetKings">玉のみ</button>
-      <button class="preset-btn" id="edPresetClear">全クリア</button>
-    </div>
-
-    <div class="player-row" style="margin-bottom:3px;">
-      <span class="tray-label">☖ 後手の持駒（タップで移動・追加）</span>
-    </div>
-    <div class="hand-tray" id="edGoteHand" style="min-height:36px;margin-bottom:6px;"></div>
-
-    <div class="board-outer" style="max-width:340px;">
-      <div class="board-grid-wrap">
-        <div class="col-labels" id="edColLabels"></div>
-        <div></div>
-        <div class="board" id="edBoard"></div>
-        <div class="row-labels" id="edRowLabels"></div>
-      </div>
-    </div>
-
-    <div class="player-row" style="margin:6px 0 3px;">
-      <span class="tray-label">☗ 先手の持駒（タップで移動・追加）</span>
-    </div>
-    <div class="hand-tray" id="edSenteHand" style="min-height:36px;"></div>
-
-    <div class="editor-actions" id="edActions">
-      <span style="font-size:11px;color:var(--text-sub);align-self:center;">駒をタップして選択 → 移動先をタップ</span>
-    </div>
-
-    <div class="komabako-box">
-      <div class="komabako-title">
-        <span>駒箱（合計40枚管理）</span>
-        <span id="edKomabakoCount"></span>
-      </div>
-      <div class="komabako-grid" id="edKomabako"></div>
-    </div>
-
-    <button class="btn-primary" id="btnStartFromEdited" style="margin-top:12px;">この局面から開始</button>
-  </div>
-</div>
-
-<!-- 8. 設定画面（パスコード不要） -->
-<div class="screen" id="settingsScreen">
-  <div class="screen-header">
-    <button class="icon-btn" id="btnBackFromSettings">←</button>
-    <h2 class="screen-title">設定</h2>
-    <div style="width:36px;"></div>
-  </div>
-  <div class="screen-body">
-    <div class="setting-card">
-      <h3>プレイヤー</h3>
-      <label class="field-label" style="display:block;margin-bottom:6px;">自分の名前</label>
-      <input type="text" class="input-box" id="setMyName" placeholder="例：ゆいね">
-    </div>
-
-    <div class="setting-card">
-      <h3>見た目</h3>
-      <div class="setting-item">
-        <span class="field-label">盤面の濃さ</span>
-        <div class="seg-group" id="segBoardTone">
-          <button class="seg-btn active" data-val="light">薄め</button>
-          <button class="seg-btn" data-val="standard">標準</button>
-        </div>
-      </div>
-      <div class="setting-item">
-        <span class="field-label">駒の表記</span>
-        <div class="seg-group" id="segPieceStyle">
-          <button class="seg-btn active" data-val="1">1文字</button>
-          <button class="seg-btn" data-val="2">2文字</button>
-        </div>
-      </div>
-      <div class="setting-item">
-        <span class="field-label">成り駒を赤字にする</span>
-        <label class="switch"><input type="checkbox" id="setRedPromoted"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <div class="setting-card">
-      <h3>入力・保存</h3>
-      <div class="setting-item">
-        <span class="field-label">動かせるマスを表示</span>
-        <label class="switch"><input type="checkbox" id="setShowLegal"><span class="slider"></span></label>
-      </div>
-      <div class="setting-item">
-        <span class="field-label">着手音（駒音）</span>
-        <label class="switch"><input type="checkbox" id="setSound"><span class="slider"></span></label>
-      </div>
-      <div class="setting-item">
-        <span class="field-label">手順上書きの確認</span>
-        <label class="switch"><input type="checkbox" id="setConfirmOverwrite"><span class="slider"></span></label>
-      </div>
-      <div class="setting-item">
-        <span class="field-label">1手ごとに自動保存</span>
-        <label class="switch"><input type="checkbox" id="setAutoSave"><span class="slider"></span></label>
-      </div>
-      <div class="setting-item">
-        <span class="field-label">「途中」時もメール通知</span>
-        <label class="switch"><input type="checkbox" id="setMailOnMid"><span class="slider"></span></label>
-      </div>
-    </div>
-
-    <details class="setting-card">
-      <summary style="font-size:13px;font-weight:700;color:var(--text-sub);cursor:pointer;">Google連携設定（GAS URL・合言葉）</summary>
-      <div style="margin-top:10px;">
-        <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">GAS ウェブアプリURL</label>
-        <input type="url" class="input-box" id="setGasUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;margin-bottom:10px;">
-        <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">合言葉トークン</label>
-        <input type="text" class="input-box" id="setGasToken" placeholder="yuine-shogi-2026" style="font-size:13px;">
-      </div>
-    </details>
-
-    <button class="btn-primary" id="btnSaveSettings">設定を保存</button>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-(() => {
-  'use strict';
-
-  /* =========================================================
-   * 初期設定（ここにGASのウェブアプリURLを貼り付けて公開してください）
-   * ========================================================= */
-  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyB7WR9EjS3ytgWCf8KvPRhNk6lMgqk2QjGdntstVS6LZwyWhjmgm8zg6e4mUTmMIkkGg/exec';
-  const DEFAULT_GAS_TOKEN = '1875';
-
-  const STORAGE_SETTINGS_KEY = 'shogi_kifu_settings_v1';
-  const STORAGE_DRAFT_KEY = 'shogi_kifu_draft_v1';
-
-  const DEFAULT_SETTINGS = {
-    myName: 'ゆいね',
-    boardTone: 'light',      // 'light' | 'standard'
-    pieceStyle: '1',         // '1' | '2'
-    redPromoted: true,
-    showLegal: true,
-    sound: true,
-    confirmOverwrite: true,
-    autoSave: true,
-    mailOnMid: false,
-    gasUrl: DEFAULT_GAS_URL,
-    gasToken: DEFAULT_GAS_TOKEN
-  };
-
-  /* =========================================================
-   * 将棋定数
-   * ========================================================= */
-  const HAND_ORDER = ['R', 'B', 'G', 'S', 'N', 'L', 'P'];
-  const TOTAL_PIECES = { K: 2, R: 2, B: 2, G: 4, S: 4, N: 4, L: 4, P: 18 };
-  const KANJI_NUMS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-  const FULL_DIGITS = ['', '１', '２', '３', '４', '５', '６', '７', '８', '９'];
-
-  const PIECE_DISPLAY_1 = {
-    K: ['玉', '王'], R: ['飛', '飛'], B: ['角', '角'], G: ['金', '金'],
-    S: ['銀', '銀'], N: ['桂', '桂'], L: ['香', '香'], P: ['歩', '歩'],
-    '+R': ['龍', '龍'], '+B': ['馬', '馬'], '+S': ['全', '全'],
-    '+N': ['圭', '圭'], '+L': ['杏', '杏'], '+P': ['と', 'と']
-  };
-  const PIECE_DISPLAY_2 = {
-    K: ['玉<br>将', '王<br>将'], R: ['飛<br>車', '飛<br>車'], B: ['角<br>行', '角<br>行'],
-    G: ['金<br>将', '金<br>将'], S: ['銀<br>将', '銀<br>将'], N: ['桂<br>馬', '桂<br>馬'],
-    L: ['香<br>車', '香<br>車'], P: ['歩<br>兵', '歩<br>兵'],
-    '+R': ['龍<br>王', '龍<br>王'], '+B': ['龍<br>馬', '龍<br>馬'],
-    '+S': ['成<br>銀', '成<br>銀'], '+N': ['成<br>桂', '成<br>桂'],
-    '+L': ['成<br>香', '成<br>香'], '+P': ['と<br>金', 'と<br>金']
-  };
-  const PIECE_KIF = {
-    K: '玉', R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩',
-    '+R': '龍', '+B': '馬', '+S': '成銀', '+N': '成桂', '+L': '成香', '+P': 'と'
-  };
-  const PIECE_BOD = {
-    K: '玉', R: '飛', B: '角', G: '金', S: '銀', N: '桂', L: '香', P: '歩',
-    '+R': '龍', '+B': '馬', '+S': '全', '+N': '圭', '+L': '杏', '+P': 'と'
-  };
-  const BOD_TO_PIECE = {
-    '玉': { type: 'K', promoted: false }, '王': { type: 'K', promoted: false },
-    '飛': { type: 'R', promoted: false }, '角': { type: 'B', promoted: false },
-    '金': { type: 'G', promoted: false }, '銀': { type: 'S', promoted: false },
-    '桂': { type: 'N', promoted: false }, '香': { type: 'L', promoted: false },
-    '歩': { type: 'P', promoted: false },
-    '龍': { type: 'R', promoted: true }, '竜': { type: 'R', promoted: true },
-    '馬': { type: 'B', promoted: true }, '全': { type: 'S', promoted: true },
-    '圭': { type: 'N', promoted: true }, '杏': { type: 'L', promoted: true },
-    'と': { type: 'P', promoted: true }
-  };
-  const KIF_STR_TO_TYPE = {
-    '玉': 'K', '王': 'K', '飛': 'R', '龍': 'R', '竜': 'R', '角': 'B', '馬': 'B',
-    '金': 'G', '銀': 'S', '成銀': 'S', '全': 'S', '桂': 'N', '成桂': 'N', '圭': 'N',
-    '香': 'L', '成香': 'L', '杏': 'L', '歩': 'P', 'と': 'P'
-  };
-
-  /* =========================================================
-   * アプリ状態
-   * ========================================================= */
-  let settings = loadSettings();
-
-  let game = {
-    gameId: '',
-    fileId: '',
-    fileUrl: '',
-    startDateDisplay: '',
-    fileDatePrefix: '',
-    mySide: 0,           // 0: 先手/下手, 1: 後手/上手
-    handicap: '平手',
-    isEditedStart: false,
-    opponentName: '',
-    senteName: settings.myName,
-    goteName: '相手',
-    result: '途中',
-    memo: '',
-    initialState: null,  // { board, hands, turn }
-    history: [],         // [state0, state1, ...]
-    moves: [],           // [{ fromR, fromC, toR, toC, dropType, promoted, canPromoteChoice, owner, pieceType, piecePromotedBefore, kif }]
-    currentIndex: 0
-  };
-
-  let isFlipped = false;
-  let selection = null;        // { kind: 'board', r, c } | { kind: 'hand', owner, type }
-  let legalTargets = [];       // [{ r, c }]
-  let pendingMove = null;      // 成／不成 or 上書き確認用
-  let pendingOverwriteAction = null;
-
-  // 自動保存制御
-  let saveTimer = null;
-  let isSaving = false;
-  let saveQueued = false;
-
-  // 局面編集状態
-  let editorState = null;      // { board, hands, turn }
-  let editorSel = null;        // { kind: 'board', r, c } | { kind: 'hand', owner, type } | { kind: 'box', type }
-
-  // 再開リスト状態
-  let cachedGames = [];
-  let resumeFilter = 'mid';
-
-  /* =========================================================
-   * 駒音（Web Audio API 合成・外部音声ファイル不要）
-   * ========================================================= */
-  let audioCtx = null;
-  function playSnapSound() {
-    if (!settings.sound) return;
-    try {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-
-      // 木駒の「パチッ」という短い衝撃音
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(140, now + 0.045);
-      gain.gain.setValueAtTime(0.32, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.06);
-
-      // クリック成分（木目の硬さ）
-      const bufferSize = Math.floor(audioCtx.sampleRate * 0.025);
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
-      }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1800;
-      const ngain = audioCtx.createGain();
-      ngain.gain.setValueAtTime(0.28, now);
-      ngain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-      noise.connect(filter);
-      filter.connect(ngain);
-      ngain.connect(audioCtx.destination);
-      noise.start(now);
-    } catch (_) {}
-  }
-
-  /* =========================================================
-   * 将棋ルールエンジン
-   * ========================================================= */
-  function createEmptyBoard() {
-    return Array.from({ length: 9 }, () => Array(9).fill(null));
-  }
-
-  function createEmptyHands() {
-    return [
-      { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 },
-      { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 }
-    ];
-  }
-
-  function cloneState(st) {
-    return {
-      board: st.board.map(row => row.map(p => p ? { owner: p.owner, type: p.type, promoted: p.promoted } : null)),
-      hands: [Object.assign({}, st.hands[0]), Object.assign({}, st.hands[1])],
-      turn: st.turn
-    };
-  }
-
-  function createInitialState(handicap = '平手') {
-    const b = createEmptyBoard();
-    const back = ['L', 'N', 'S', 'G', 'K', 'G', 'S', 'N', 'L'];
-    for (let c = 0; c < 9; c++) {
-      b[0][c] = { owner: 1, type: back[c], promoted: false };
-      b[2][c] = { owner: 1, type: 'P', promoted: false };
-      b[6][c] = { owner: 0, type: 'P', promoted: false };
-      b[8][c] = { owner: 0, type: back[c], promoted: false };
-    }
-    b[1][1] = { owner: 1, type: 'R', promoted: false };
-    b[1][7] = { owner: 1, type: 'B', promoted: false };
-    b[7][7] = { owner: 0, type: 'R', promoted: false };
-    b[7][1] = { owner: 0, type: 'B', promoted: false };
-
-    // 駒落ち（上手＝owner:1 の駒を外す）
-    const rm = (r, c) => { b[r][c] = null; };
-    switch (handicap) {
-      case '香落ち':
-        rm(0, 8); break; // 1一香
-      case '右香落ち':
-        rm(0, 0); break; // 9一香
-      case '角落ち':
-        rm(1, 7); break; // 2二角
-      case '飛車落ち':
-        rm(1, 1); break; // 8二飛
-      case '飛香落ち':
-        rm(1, 1); rm(0, 8); break;
-      case '二枚落ち':
-        rm(1, 1); rm(1, 7); break;
-      case '四枚落ち':
-        rm(1, 1); rm(1, 7); rm(0, 0); rm(0, 8); break;
-      case '六枚落ち':
-        rm(1, 1); rm(1, 7); rm(0, 0); rm(0, 8); rm(0, 1); rm(0, 7); break;
-      case '八枚落ち':
-        rm(1, 1); rm(1, 7); rm(0, 0); rm(0, 8); rm(0, 1); rm(0, 7); rm(0, 2); rm(0, 6); break;
-      case '十枚落ち':
-        rm(1, 1); rm(1, 7); rm(0, 0); rm(0, 8); rm(0, 1); rm(0, 7); rm(0, 2); rm(0, 6); rm(0, 3); rm(0, 5); break;
-      default:
-        break;
-    }
-
-    // 駒落ち時は上手（1）が先手番
-    const turn = (handicap === '平手') ? 0 : 1;
-    return { board: b, hands: createEmptyHands(), turn };
-  }
-
-  function inBounds(r, c) {
-    return r >= 0 && r < 9 && c >= 0 && c < 9;
-  }
-
-  function isPromotionZone(owner, r) {
-    return owner === 0 ? r <= 2 : r >= 6;
-  }
-
-  function canPiecePromote(piece, fromR, toR) {
-    if (piece.promoted) return false;
-    if (piece.type === 'K' || piece.type === 'G') return false;
-    return isPromotionZone(piece.owner, fromR) || isPromotionZone(piece.owner, toR);
-  }
-
-  function mustPiecePromote(piece, toR) {
-    if (piece.promoted) return false;
-    if (piece.type === 'P' || piece.type === 'L') {
-      return piece.owner === 0 ? toR === 0 : toR === 8;
-    }
-    if (piece.type === 'N') {
-      return piece.owner === 0 ? toR <= 1 : toR >= 7;
-    }
-    return false;
-  }
-
-  /**
-   * 駒の擬似合法移動先（王手放置チェック前）
-   */
-  function getPseudoMoves(board, r, c) {
-    const p = board[r][c];
-    if (!p) return [];
-    const dir = p.owner === 0 ? -1 : 1;
-    const moves = [];
-
-    const addStep = (dr, dc) => {
-      const nr = r + dr, nc = c + dc;
-      if (!inBounds(nr, nc)) return;
-      const target = board[nr][nc];
-      if (!target || target.owner !== p.owner) moves.push({ r: nr, c: nc });
-    };
-
-    const addSlide = (dr, dc) => {
-      let nr = r + dr, nc = c + dc;
-      while (inBounds(nr, nc)) {
-        const target = board[nr][nc];
-        if (!target) {
-          moves.push({ r: nr, c: nc });
-        } else {
-          if (target.owner !== p.owner) moves.push({ r: nr, c: nc });
-          break;
-        }
-        nr += dr;
-        nc += dc;
-      }
-    };
-
-    const goldSteps = () => {
-      addStep(dir, -1); addStep(dir, 0); addStep(dir, 1);
-      addStep(0, -1); addStep(0, 1); addStep(-dir, 0);
-    };
-
-    if (p.promoted) {
-      if (p.type === 'R') {
-        addSlide(-1, 0); addSlide(1, 0); addSlide(0, -1); addSlide(0, 1);
-        addStep(-1, -1); addStep(-1, 1); addStep(1, -1); addStep(1, 1);
-      } else if (p.type === 'B') {
-        addSlide(-1, -1); addSlide(-1, 1); addSlide(1, -1); addSlide(1, 1);
-        addStep(-1, 0); addStep(1, 0); addStep(0, -1); addStep(0, 1);
-      } else {
-        goldSteps();
-      }
-      return moves;
-    }
-
-    switch (p.type) {
-      case 'P':
-        addStep(dir, 0); break;
-      case 'L':
-        addSlide(dir, 0); break;
-      case 'N':
-        addStep(dir * 2, -1); addStep(dir * 2, 1); break;
-      case 'S':
-        addStep(dir, -1); addStep(dir, 0); addStep(dir, 1);
-        addStep(-dir, -1); addStep(-dir, 1); break;
-      case 'G':
-        goldSteps(); break;
-      case 'B':
-        addSlide(-1, -1); addSlide(-1, 1); addSlide(1, -1); addSlide(1, 1); break;
-      case 'R':
-        addSlide(-1, 0); addSlide(1, 0); addSlide(0, -1); addSlide(0, 1); break;
-      case 'K':
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (dr !== 0 || dc !== 0) addStep(dr, dc);
-          }
-        }
-        break;
-    }
-    return moves;
-  }
-
-  function findKing(board, owner) {
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        const p = board[r][c];
-        if (p && p.owner === owner && p.type === 'K') return { r, c };
-      }
-    }
-    return null;
-  }
-
-  function isSquareAttacked(board, targetR, targetC, attackerOwner) {
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        const p = board[r][c];
-        if (!p || p.owner !== attackerOwner) continue;
-        const pm = getPseudoMoves(board, r, c);
-        for (let i = 0; i < pm.length; i++) {
-          if (pm[i].r === targetR && pm[i].c === targetC) return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  function isInCheck(board, owner) {
-    const king = findKing(board, owner);
-    if (!king) return false; // 局面編集で片玉の場合も安全動作
-    return isSquareAttacked(board, king.r, king.c, 1 - owner);
-  }
-
-  function applyMoveRaw(state, move) {
-    const next = cloneState(state);
-    if (move.dropType) {
-      next.hands[move.owner][move.dropType]--;
-      next.board[move.toR][move.toC] = { owner: move.owner, type: move.dropType, promoted: false };
-    } else {
-      const piece = next.board[move.fromR][move.fromC];
-      const captured = next.board[move.toR][move.toC];
-      if (captured && captured.type !== 'K') {
-        next.hands[move.owner][captured.type]++;
-      }
-      next.board[move.fromR][move.fromC] = null;
-      next.board[move.toR][move.toC] = {
-        owner: piece.owner,
-        type: piece.type,
-        promoted: piece.promoted || !!move.promoted
-      };
-    }
-    next.turn = 1 - state.turn;
-    return next;
-  }
-
-  /**
-   * 盤上の駒の合法移動先一覧
-   */
-  function getLegalBoardMoves(state, r, c) {
-    const p = state.board[r][c];
-    if (!p || p.owner !== state.turn) return [];
-    const pseudo = getPseudoMoves(state.board, r, c);
-    const legal = [];
-    for (const m of pseudo) {
-      const mustP = mustPiecePromote(p, m.r);
-      const next = applyMoveRaw(state, {
-        owner: p.owner, fromR: r, fromC: c, toR: m.r, toC: m.c, promoted: mustP
-      });
-      if (!isInCheck(next.board, p.owner)) {
-        legal.push(m);
-      }
-    }
-    return legal;
-  }
-
-  /**
-   * 持ち駒の合法打ち先一覧（二歩・行き所のない駒・王手放置・打ち歩詰め完全判定）
-   */
-  function getLegalDrops(state, owner, type, skipUchifuzume = false) {
-    if (owner !== state.turn) return [];
-    if (!state.hands[owner][type] || state.hands[owner][type] <= 0) return [];
-
-    const legal = [];
-    const opp = 1 - owner;
-    const dir = owner === 0 ? -1 : 1;
-
-    // 二歩チェック用の筋フラグ
-    const pawnColExists = Array(9).fill(false);
-    if (type === 'P') {
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          const p = state.board[r][c];
-          if (p && p.owner === owner && p.type === 'P' && !p.promoted) {
-            pawnColExists[c] = true;
-          }
-        }
-      }
-    }
-
-    const oppKing = (type === 'P' && !skipUchifuzume) ? findKing(state.board, opp) : null;
-
-    for (let r = 0; r < 9; r++) {
-      // 行き所のない駒チェック
-      if ((type === 'P' || type === 'L') && (owner === 0 ? r === 0 : r === 8)) continue;
-      if (type === 'N' && (owner === 0 ? r <= 1 : r >= 7)) continue;
-
-      for (let c = 0; c < 9; c++) {
-        if (state.board[r][c]) continue;
-        if (type === 'P' && pawnColExists[c]) continue;
-
-        const next = applyMoveRaw(state, { owner, dropType: type, toR: r, toC: c });
-        if (isInCheck(next.board, owner)) continue;
-
-        // 打ち歩詰めチェック
-        if (oppKing && r + dir === oppKing.r && c === oppKing.c) {
-          if (!hasAnyLegalMove(next, true)) {
-            continue;
-          }
-        }
-        legal.push({ r, c });
-      }
-    }
-    return legal;
-  }
-
-  function hasAnyLegalMove(state, skipUchifuzume = false) {
-    const owner = state.turn;
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        const p = state.board[r][c];
-        if (p && p.owner === owner && getLegalBoardMoves(state, r, c).length > 0) {
-          return true;
-        }
-      }
-    }
-    for (const t of HAND_ORDER) {
-      if (state.hands[owner][t] > 0 && getLegalDrops(state, owner, t, skipUchifuzume).length > 0) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /* =========================================================
-   * KIF 生成 & パース
-   * ========================================================= */
-  function formatMoveKif(move, prevMove) {
-    const isSame = prevMove && prevMove.toR === move.toR && prevMove.toC === move.toC;
-    const dest = isSame
-      ? '同 '
-      : FULL_DIGITS[9 - move.toC] + KANJI_NUMS[move.toR + 1];
-
-    if (move.dropType) {
-      return `${dest}${PIECE_KIF[move.dropType]}打`;
-    }
-    const key = move.piecePromotedBefore ? ('+' + move.pieceType) : move.pieceType;
-    const pName = PIECE_KIF[key];
-    let suffix = '';
-    if (move.promoted) suffix = '成';
-    else if (move.canPromoteChoice) suffix = '不成';
-    const fromStr = `(${9 - move.fromC}${move.fromR + 1})`;
-    return `${dest}${pName}${suffix}${fromStr}`;
-  }
-
-  function kanjiCount(n) {
-    if (n <= 1) return '';
-    if (n < 10) return KANJI_NUMS[n];
-    if (n === 10) return '十';
-    return '十' + KANJI_NUMS[n - 10];
-  }
-
-  function formatBodHand(hand) {
-    const parts = [];
-    for (const t of HAND_ORDER) {
-      if (hand[t] > 0) {
-        parts.push(PIECE_BOD[t] + kanjiCount(hand[t]));
-      }
-    }
-    return parts.length ? parts.join(' ') : 'なし';
-  }
-
-  function generateBodLines(state, isHandicap) {
-    const lines = [];
-    lines.push((isHandicap ? '上手の持駒：' : '後手の持駒：') + formatBodHand(state.hands[1]));
-    lines.push('  ９ ８ ７ ６ ５ ４ ３ ２ １');
-    lines.push('+---------------------------+');
-    for (let r = 0; r < 9; r++) {
-      let rowStr = '|';
-      for (let c = 0; c < 9; c++) {
-        const p = state.board[r][c];
-        if (!p) {
-          rowStr += ' ・';
-        } else {
-          const mark = p.owner === 1 ? 'v' : ' ';
-          const sym = PIECE_BOD[p.promoted ? ('+' + p.type) : p.type];
-          rowStr += mark + sym;
-        }
-      }
-      rowStr += '|' + KANJI_NUMS[r + 1];
-      lines.push(rowStr);
-    }
-    lines.push('+---------------------------+');
-    lines.push((isHandicap ? '下手の持駒：' : '先手の持駒：') + formatBodHand(state.hands[0]));
-    if (state.turn === 1) {
-      lines.push(isHandicap ? '上手番' : '後手番');
-    } else {
-      lines.push(isHandicap ? '下手番' : '先手番');
-    }
-    return lines;
-  }
-
-  function generateKif() {
-    const isHandicap = (game.handicap !== '平手' && game.handicap !== '局面編集');
-    const lines = [];
-    lines.push('#KIF version=2.0 encoding=UTF-8');
-    lines.push(`#自分側：${game.mySide === 0 ? (isHandicap ? '下手' : '先手') : (isHandicap ? '上手' : '後手')}`);
-    lines.push(`#勝敗：${game.result}`);
-    if (game.memo) lines.push(`#メモ：${game.memo.replace(/\r?\n/g, ' ')}`);
-    lines.push(`開始日時：${game.startDateDisplay}:00`);
-    lines.push(`手合割：${game.isEditedStart ? 'その他' : game.handicap}`);
-
-    if (game.isEditedStart) {
-      lines.push(...generateBodLines(game.initialState, false));
-    }
-
-    if (isHandicap) {
-      lines.push(`下手：${game.senteName}`);
-      lines.push(`上手：${game.goteName}`);
-    } else {
-      lines.push(`先手：${game.senteName}`);
-      lines.push(`後手：${game.goteName}`);
-    }
-
-    lines.push('手数----指手---------消費時間--');
-    for (let i = 0; i < game.moves.length; i++) {
-      const num = String(i + 1).padStart(4, ' ');
-      lines.push(`${num} ${game.moves[i].kif}`);
-    }
-
-    if (game.result === '千日手') {
-      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 千日手`);
-    } else if (game.result === '途中' && game.moves.length > 0) {
-      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 中断`);
-    } else if (game.result === '勝ち' || game.result === '負け') {
-      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 投了`);
-    }
-
-    return lines.join('\r\n');
-  }
-
-  function parseKanjiNum(str) {
-    if (!str) return 1;
-    if (/^\d+$/.test(str)) return parseInt(str, 10);
-    let total = 0;
-    const idx10 = str.indexOf('十');
-    if (idx10 !== -1) {
-      const tens = idx10 === 0 ? 1 : KANJI_NUMS.indexOf(str[0]);
-      const ones = idx10 + 1 < str.length ? KANJI_NUMS.indexOf(str[idx10 + 1]) : 0;
-      total = (tens > 0 ? tens : 1) * 10 + (ones > 0 ? ones : 0);
-    } else {
-      total = KANJI_NUMS.indexOf(str);
-    }
-    return total > 0 ? total : 1;
-  }
-
-  function parseBodHand(line) {
-    const hand = { R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 };
-    const idx = line.indexOf('：');
-    if (idx === -1) return hand;
-    const body = line.slice(idx + 1).trim();
-    if (!body || body === 'なし') return hand;
-    const tokens = body.split(/[\s ]+/);
-    for (const tk of tokens) {
-      if (!tk) continue;
-      const sym = tk[0];
-      const info = BOD_TO_PIECE[sym];
-      if (info && info.type !== 'K') {
-        hand[info.type] += parseKanjiNum(tk.slice(1));
-      }
-    }
-    return hand;
-  }
-
-  function parseKif(kifText, fallbackMeta) {
-    const lines = kifText.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
-    let handicap = (fallbackMeta && fallbackMeta.handicap) || '平手';
-    let senteName = (fallbackMeta && fallbackMeta.senteName) || settings.myName;
-    let goteName = (fallbackMeta && fallbackMeta.goteName) || '相手';
-    let mySideHint = null;
-    let result = (fallbackMeta && fallbackMeta.result) || '途中';
-    let memo = (fallbackMeta && fallbackMeta.memo) || '';
-    let startDateDisplay = (fallbackMeta && fallbackMeta.date) || formatNowDisplay();
-
-    let hasBod = false;
-    const bodBoard = createEmptyBoard();
-    const bodHands = createEmptyHands();
-    let bodTurn = 0;
-    let bodRow = 0;
-
-    for (const raw of lines) {
-      const line = raw.trim();
-      if (line.startsWith('#自分側：')) mySideHint = line.slice(5).trim();
-      else if (line.startsWith('#勝敗：')) result = line.slice(4).trim();
-      else if (line.startsWith('#メモ：')) memo = line.slice(4).trim();
-      else if (line.startsWith('開始日時：')) startDateDisplay = line.slice(5).trim().slice(0, 16);
-      else if (line.startsWith('手合割：')) {
-        const h = line.slice(4).trim().replace(/ +$/, '');
-        if (h === 'その他') handicap = '局面編集';
-        else handicap = h;
-      }
-      else if (line.startsWith('先手：') || line.startsWith('下手：')) senteName = line.slice(3).trim();
-      else if (line.startsWith('後手：') || line.startsWith('上手：')) goteName = line.slice(3).trim();
-      else if (line.startsWith('後手の持駒：') || line.startsWith('上手の持駒：')) {
-        hasBod = true;
-        bodHands[1] = parseBodHand(line);
-      } else if (line.startsWith('先手の持駒：') || line.startsWith('下手の持駒：')) {
-        hasBod = true;
-        bodHands[0] = parseBodHand(line);
-      } else if (line === '後手番' || line === '上手番') {
-        bodTurn = 1;
-      } else if (line === '先手番' || line === '下手番') {
-        bodTurn = 0;
-      } else if (raw.startsWith('|') && raw.length >= 28 && bodRow < 9) {
-        hasBod = true;
-        for (let c = 0; c < 9; c++) {
-          const cell = raw.slice(1 + c * 2, 1 + c * 2 + 2); // Note: 2 chars if fullwidth? Wait: ' ・' is 2 JS chars!
-          // Let's handle exact char slicing safely
-        }
-        // 安全に「|」の間を切り出す
-        const endBar = raw.lastIndexOf('|');
-        const inner = raw.slice(1, endBar);
-        let idx = 0;
-        for (let c = 0; c < 9 && idx + 1 < inner.length; c++) {
-          const mark = inner[idx];
-          const ch = inner[idx + 1];
-          idx += 2;
-          if (ch !== '・' && BOD_TO_PIECE[ch]) {
-            bodBoard[bodRow][c] = {
-              owner: (mark === 'v' || mark === 'V') ? 1 : 0,
-              type: BOD_TO_PIECE[ch].type,
-              promoted: BOD_TO_PIECE[ch].promoted
-            };
-          }
-        }
-        bodRow++;
-      }
-    }
-
-    const isEditedStart = hasBod || handicap === '局面編集';
-    const initialState = isEditedStart
-      ? { board: bodBoard, hands: bodHands, turn: bodTurn }
-      : createInitialState(handicap);
-
-    const history = [cloneState(initialState)];
-    const moves = [];
-    let state = cloneState(initialState);
-    let prevMove = null;
-
-    const moveRe = /^\s*(\d+)\s+([１-９同])([一二三四五六七八九 \s]?)\s*(成銀|成桂|成香|王|玉|飛|龍|竜|角|馬|金|銀|全|桂|圭|香|杏|歩|と)(不成|成|打)?(?:\((\d)(\d)\))?/;
-
-    for (const raw of lines) {
-      if (/^\s*\d+\s+(投了|千日手|中断|持将棋|詰み|切れ負け)/.test(raw)) break;
-      const m = raw.match(moveRe);
-      if (!m) continue;
-
-      const destFileCh = m[2];
-      const destRankCh = m[3];
-      const pieceStr = m[4];
-      const mod = m[5] || '';
-      const fromFile = m[6] ? parseInt(m[6], 10) : null;
-      const fromRank = m[7] ? parseInt(m[7], 10) : null;
-
-      let toC, toR;
-      if (destFileCh === '同') {
-        if (!prevMove) continue;
-        toC = prevMove.toC;
-        toR = prevMove.toR;
-      } else {
-        toC = 9 - FULL_DIGITS.indexOf(destFileCh);
-        toR = KANJI_NUMS.indexOf(destRankCh) - 1;
-      }
-      if (!inBounds(toR, toC)) continue;
-
-      const owner = state.turn;
-      let moveObj;
-      if (mod === '打' || fromFile === null) {
-        const dropType = KIF_STR_TO_TYPE[pieceStr];
-        if (!dropType) continue;
-        moveObj = {
-          owner, dropType, toR, toC,
-          promoted: false, canPromoteChoice: false
-        };
-      } else {
-        const fromC = 9 - fromFile;
-        const fromR = fromRank - 1;
-        const piece = state.board[fromR][fromC];
-        if (!piece) continue;
-        const promoted = (mod === '成');
-        const canChoice = canPiecePromote(piece, fromR, toR) && !mustPiecePromote(piece, toR);
-        moveObj = {
-          owner, fromR, fromC, toR, toC,
-          promoted,
-          canPromoteChoice: canChoice,
-          pieceType: piece.type,
-          piecePromotedBefore: piece.promoted
-        };
-      }
-
-      moveObj.kif = formatMoveKif(moveObj, prevMove);
-      state = applyMoveRaw(state, moveObj);
-      moves.push(moveObj);
-      history.push(cloneState(state));
-      prevMove = moveObj;
-    }
-
-    let mySide = 0;
-    if (mySideHint === '後手' || mySideHint === '上手') mySide = 1;
-    else if (mySideHint === '先手' || mySideHint === '下手') mySide = 0;
-    else if (fallbackMeta && (fallbackMeta.mySideLabel === '後手' || fallbackMeta.mySideLabel === '上手')) mySide = 1;
-    else if (goteName === settings.myName && senteName !== settings.myName) mySide = 1;
-
-    const opponentName = (fallbackMeta && fallbackMeta.opponentName) || (mySide === 0 ? goteName : senteName);
-
-    return {
-      initialState, history, moves,
-      handicap: isEditedStart ? '局面編集' : handicap,
-      isEditedStart,
-      senteName, goteName, mySide, opponentName,
-      result, memo, startDateDisplay
-    };
-  }
-
-  /* =========================================================
-   * ユーティリティ
-   * ========================================================= */
-  function formatNowDisplay(d = new Date()) {
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
-  function formatFileDatePrefix(d = new Date()) {
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
-  }
-
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  function loadSettings() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || '{}');
-      return Object.assign({}, DEFAULT_SETTINGS, saved);
-    } catch (_) {
-      return Object.assign({}, DEFAULT_SETTINGS);
-    }
-  }
-
-  function applySettingsToUI() {
-    document.body.classList.toggle('board-standard', settings.boardTone === 'standard');
-    document.getElementById('setMyName').value = settings.myName;
-    document.getElementById('setRedPromoted').checked = settings.redPromoted;
-    document.getElementById('setShowLegal').checked = settings.showLegal;
-    document.getElementById('setSound').checked = settings.sound;
-    document.getElementById('setConfirmOverwrite').checked = settings.confirmOverwrite;
-    document.getElementById('setAutoSave').checked = settings.autoSave;
-    document.getElementById('setMailOnMid').checked = settings.mailOnMid;
-    document.getElementById('setGasUrl').value = settings.gasUrl;
-    document.getElementById('setGasToken').value = settings.gasToken;
-
-    document.querySelectorAll('#segBoardTone .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === settings.boardTone);
-    });
-    document.querySelectorAll('#segPieceStyle .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === settings.pieceStyle);
-    });
-
-    updateSetupPreview();
-    if (game.history.length > 0) renderBoardArea();
-  }
-
-  function setSaveBadge(status, text) {
-    const el = document.getElementById('saveBadge');
-    el.className = 'save-badge ' + (status || '');
-    el.textContent = text;
-  }
-
-  function getPieceHtml(piece, forceOwnerForKing) {
-    const key = piece.promoted ? ('+' + piece.type) : piece.type;
-    const owner = forceOwnerForKing !== undefined ? forceOwnerForKing : piece.owner;
-    if (settings.pieceStyle === '2') {
-      return PIECE_DISPLAY_2[key][owner];
-    }
-    return PIECE_DISPLAY_1[key][owner];
-  }
-
-  function isGasConfigured() {
-    return settings.gasUrl && settings.gasUrl.startsWith('https://script.google.com/');
-  }
-
-  /* =========================================================
-   * 画面描画（対局画面）
-   * ========================================================= */
-  function getCurrentState() {
-    return game.history[game.currentIndex];
-  }
-
-  function renderBoardArea() {
-    const st = getCurrentState();
-    if (!st) return;
-
-    // 手数表示
-    document.getElementById('moveCounter').textContent = `${game.currentIndex}手目`;
-
-    // 戻る／進むボタン活性状態
-    document.getElementById('btnBack').disabled = (game.currentIndex <= 0);
-    document.getElementById('btnForward').disabled = (game.currentIndex >= game.moves.length);
-
-    // 座標ラベル
-    const colLabels = document.getElementById('colLabels');
-    const rowLabels = document.getElementById('rowLabels');
-    colLabels.innerHTML = '';
-    rowLabels.innerHTML = '';
-    for (let i = 0; i < 9; i++) {
-      const f = isFlipped ? (i + 1) : (9 - i);
-      const r = isFlipped ? (9 - i) : (i + 1);
-      const cDiv = document.createElement('div');
-      cDiv.textContent = f;
-      colLabels.appendChild(cDiv);
-      const rDiv = document.createElement('div');
-      rDiv.textContent = KANJI_NUMS[r];
-      rowLabels.appendChild(rDiv);
-    }
-
-    // プレイヤー名札＆手番ハイライト
-    const isHandicap = (game.handicap !== '平手' && game.handicap !== '局面編集');
-    const topOwner = isFlipped ? 0 : 1;
-    const botOwner = isFlipped ? 1 : 0;
-
-    const formatPlate = (owner) => {
-      const mark = owner === 0 ? '☗' : '☖';
-      const role = owner === 0 ? (isHandicap ? '下手' : '先手') : (isHandicap ? '上手' : '後手');
-      const name = owner === 0 ? game.senteName : game.goteName;
-      return `${mark} ${role}：${name}`;
-    };
-
-    const topPlate = document.getElementById('topNameplate');
-    const botPlate = document.getElementById('bottomNameplate');
-    topPlate.textContent = formatPlate(topOwner);
-    botPlate.textContent = formatPlate(botOwner);
-    topPlate.classList.toggle('active-turn', st.turn === topOwner);
-    botPlate.classList.toggle('active-turn', st.turn === botOwner);
-
-    // 持ち駒描画
-    renderHandTray(document.getElementById('topHand'), st.hands[topOwner], topOwner);
-    renderHandTray(document.getElementById('bottomHand'), st.hands[botOwner], botOwner);
-
-    // 盤面描画
-    const boardEl = document.getElementById('board');
-    boardEl.innerHTML = '';
-    const lastMove = game.currentIndex > 0 ? game.moves[game.currentIndex - 1] : null;
-
-    for (let dr = 0; dr < 9; dr++) {
-      for (let dc = 0; dc < 9; dc++) {
-        const r = isFlipped ? (8 - dr) : dr;
-        const c = isFlipped ? (8 - dc) : dc;
-        const sq = document.createElement('div');
-        sq.className = 'sq';
-
-        if (lastMove && lastMove.toR === r && lastMove.toC === c) {
-          sq.classList.add('last-move');
-        }
-        if (selection && selection.kind === 'board' && selection.r === r && selection.c === c) {
-          sq.classList.add('selected');
-        }
-
-        const p = st.board[r][c];
-        if (p) {
-          sq.classList.add('has-piece');
-          const pieceEl = document.createElement('div');
-          pieceEl.className = 'piece';
-          if (settings.pieceStyle === '2') pieceEl.classList.add('two-char');
-          if (p.promoted) {
-            pieceEl.classList.add('promoted');
-            if (settings.redPromoted) pieceEl.classList.add('red-promoted');
-          }
-          // 表示向き：下側プレイヤーの駒は上向き、上側プレイヤーの駒は180度回転
-          const isFacingDown = isFlipped ? (p.owner === 0) : (p.owner === 1);
-          if (isFacingDown) pieceEl.classList.add('gote-orient');
-          pieceEl.innerHTML = getPieceHtml(p);
-          sq.appendChild(pieceEl);
-        }
-
-        if (settings.showLegal && legalTargets.some(t => t.r === r && t.c === c)) {
-          sq.classList.add('legal');
-        }
-
-        sq.addEventListener('click', () => onSquareClick(r, c));
-        boardEl.appendChild(sq);
-      }
-    }
-  }
-
-  function renderHandTray(container, hand, owner) {
-    container.innerHTML = '';
-    let hasAny = false;
-    for (const t of HAND_ORDER) {
-      const cnt = hand[t];
-      if (cnt <= 0) continue;
-      hasAny = true;
-      const el = document.createElement('div');
-      el.className = 'hand-piece' + (settings.pieceStyle === '2' ? ' two-char' : '');
-      if (selection && selection.kind === 'hand' && selection.owner === owner && selection.type === t) {
-        el.classList.add('selected');
-      }
-      el.innerHTML = getPieceHtml({ owner, type: t, promoted: false }, owner);
-      if (cnt > 1) {
-        const badge = document.createElement('span');
-        badge.className = 'hand-count';
-        badge.textContent = cnt;
-        el.appendChild(badge);
-      }
-      el.addEventListener('click', () => onHandClick(owner, t));
-      container.appendChild(el);
-    }
-    if (!hasAny) {
-      const sp = document.createElement('span');
-      sp.className = 'hand-empty';
-      sp.textContent = 'なし';
-      container.appendChild(sp);
-    }
-  }
-
-  /* =========================================================
-   * 着手操作
-   * ========================================================= */
-  function clearSelection() {
-    selection = null;
-    legalTargets = [];
-  }
-
-  function onHandClick(owner, type) {
-    const st = getCurrentState();
-    if (st.turn !== owner) return;
-    if (selection && selection.kind === 'hand' && selection.owner === owner && selection.type === type) {
-      clearSelection();
-    } else {
-      selection = { kind: 'hand', owner, type };
-      legalTargets = getLegalDrops(st, owner, type);
-    }
-    renderBoardArea();
-  }
-
-  function onSquareClick(r, c) {
-    const st = getCurrentState();
-    const clicked = st.board[r][c];
-
-    // 移動先・打ち先をタップした場合
-    if (selection && legalTargets.some(t => t.r === r && t.c === c)) {
-      if (selection.kind === 'hand') {
-        attemptMove({
-          owner: st.turn,
-          dropType: selection.type,
-          toR: r, toC: c,
-          promoted: false,
-          canPromoteChoice: false
-        });
-      } else {
-        const piece = st.board[selection.r][selection.c];
-        const mustP = mustPiecePromote(piece, r);
-        const canP = canPiecePromote(piece, selection.r, r);
-        const moveBase = {
-          owner: st.turn,
-          fromR: selection.r, fromC: selection.c,
-          toR: r, toC: c,
-          pieceType: piece.type,
-          piecePromotedBefore: piece.promoted,
-          canPromoteChoice: canP && !mustP
-        };
-        if (mustP) {
-          moveBase.promoted = true;
-          attemptMove(moveBase);
-        } else if (canP) {
-          pendingMove = moveBase;
-          document.getElementById('promoModal').classList.add('open');
-        } else {
-          moveBase.promoted = false;
-          attemptMove(moveBase);
-        }
-      }
-      return;
-    }
-
-    // 自分の手番の駒を選択
-    if (clicked && clicked.owner === st.turn) {
-      if (selection && selection.kind === 'board' && selection.r === r && selection.c === c) {
-        clearSelection();
-      } else {
-        selection = { kind: 'board', r, c };
-        legalTargets = getLegalBoardMoves(st, r, c);
-      }
-      renderBoardArea();
-    } else {
-      clearSelection();
-      renderBoardArea();
-    }
-  }
-
-  function attemptMove(moveObj) {
-    if (game.currentIndex < game.moves.length && settings.confirmOverwrite) {
-      pendingOverwriteAction = () => commitMove(moveObj);
-      document.getElementById('overwriteMsg').textContent =
-        `${game.currentIndex + 1}手目以降（残り${game.moves.length - game.currentIndex}手）を上書きして新しい手を指しますか？`;
-      document.getElementById('overwriteModal').classList.add('open');
-      return;
-    }
-    commitMove(moveObj);
-  }
-
-  function commitMove(moveObj) {
-    if (game.currentIndex < game.moves.length) {
-      game.moves = game.moves.slice(0, game.currentIndex);
-      game.history = game.history.slice(0, game.currentIndex + 1);
-    }
-
-    const st = getCurrentState();
-    const prevMove = game.moves.length > 0 ? game.moves[game.moves.length - 1] : null;
-    moveObj.kif = formatMoveKif(moveObj, prevMove);
-
-    const nextSt = applyMoveRaw(st, moveObj);
-    game.moves.push(moveObj);
-    game.history.push(nextSt);
-    game.currentIndex = game.moves.length;
-
-    clearSelection();
-    playSnapSound();
-    renderBoardArea();
-    saveLocalDraft();
-
-    if (settings.autoSave) {
-      scheduleCloudSave(false);
-    }
-  }
-
-  /* =========================================================
-   * ローカル下書き保存 & GASクラウド保存
-   * ========================================================= */
-  function saveLocalDraft() {
-    try {
-      const payload = {
-        gameId: game.gameId,
-        fileId: game.fileId,
-        fileUrl: game.fileUrl,
-        startDateDisplay: game.startDateDisplay,
-        fileDatePrefix: game.fileDatePrefix,
-        mySide: game.mySide,
-        handicap: game.handicap,
-        isEditedStart: game.isEditedStart,
-        opponentName: game.opponentName,
-        senteName: game.senteName,
-        goteName: game.goteName,
-        result: game.result,
-        memo: game.memo,
-        kifText: generateKif(),
-        moveCount: game.moves.length
-      };
-      localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(payload));
-    } catch (_) {}
-  }
-
-  function scheduleCloudSave(sendMail) {
-    if (!isGasConfigured()) {
-      setSaveBadge('', '未連携');
-      return;
-    }
-    clearTimeout(saveTimer);
-    if (sendMail) {
-      return executeCloudSave(true);
-    }
-    setSaveBadge('saving', '保存中…');
-    saveTimer = setTimeout(() => executeCloudSave(false), 650);
-  }
-
-  async function executeCloudSave(sendMail) {
-    if (!isGasConfigured()) {
-      showToast('設定画面でGAS URLを入力してください');
-      return { ok: false };
-    }
-    if (isSaving) {
-      if (!sendMail) {
-        saveQueued = true;
-        return { ok: true };
-      }
-      // 終局時は少し待ってから送信
-      await new Promise(r => setTimeout(r, 800));
-    }
-    isSaving = true;
-    setSaveBadge('saving', sendMail ? '送信中…' : '保存中…');
-
-    const isHandicap = (game.handicap !== '平手' && game.handicap !== '局面編集');
-    const mySideLabel = game.mySide === 0
-      ? (isHandicap ? '下手' : '先手')
-      : (isHandicap ? '上手' : '後手');
-
-    const payload = {
-      token: settings.gasToken,
-      gameId: game.gameId,
-      fileId: game.fileId,
-      startDateDisplay: game.startDateDisplay,
-      fileDatePrefix: game.fileDatePrefix,
-      opponentName: game.opponentName || '相手',
-      senteName: game.senteName,
-      goteName: game.goteName,
-      mySideLabel: mySideLabel,
-      handicap: game.handicap,
-      result: game.result,
-      moveCount: game.moves.length,
-      memo: game.memo,
-      kifText: generateKif(),
-      sendMail: !!sendMail
-    };
-
-    try {
-      const res = await fetch(settings.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
-      if (json.ok) {
-        game.fileId = json.fileId || game.fileId;
-        game.fileUrl = json.fileUrl || game.fileUrl;
-        setSaveBadge('saved', '自動保存済');
-        saveLocalDraft();
-        return json;
-      } else {
-        setSaveBadge('error', '保存エラー');
-        if (sendMail) showToast('エラー: ' + (json.error || '保存失敗'));
-        return json;
-      }
-    } catch (err) {
-      setSaveBadge('error', '通信エラー');
-      if (sendMail) showToast('通信エラーが発生しました');
-      return { ok: false, error: String(err) };
-    } finally {
-      isSaving = false;
-      if (saveQueued) {
-        saveQueued = false;
-        executeCloudSave(false);
-      }
-    }
-  }
-
-  /* =========================================================
-   * 対局開始・設定モーダル
-   * ========================================================= */
-  let setupSide = 0; // 0: 自分が先手/下手, 1: 自分が後手/上手
-
-  function updateSetupPreview() {
-    const handicap = document.getElementById('handicapSelect').value;
-    const isHandicap = handicap !== '平手';
-    const opp = document.getElementById('opponentInput').value.trim() || '相手';
-    const me = settings.myName.trim() || 'ゆいね';
-
-    document.getElementById('btnSideSente').textContent = isHandicap ? '☗ 自分が下手（駒あり）' : '☗ 自分が先手';
-    document.getElementById('btnSideGote').textContent = isHandicap ? '☖ 自分が上手（駒落ち）' : '☖ 自分が後手';
-    document.getElementById('btnSideSente').classList.toggle('active', setupSide === 0);
-    document.getElementById('btnSideGote').classList.toggle('active', setupSide === 1);
-
-    const sName = setupSide === 0 ? me : opp;
-    const gName = setupSide === 0 ? opp : me;
-    const sLbl = isHandicap ? '下手' : '先手';
-    const gLbl = isHandicap ? '上手' : '後手';
-    document.getElementById('matchupPreview').textContent = `☗ ${sLbl}：${sName} vs ☖ ${gLbl}：${gName}`;
-  }
-
-  function startNewGame(customInitialState = null) {
-    const now = new Date();
-    const handicap = customInitialState ? '局面編集' : document.getElementById('handicapSelect').value;
-    const opp = document.getElementById('opponentInput').value.trim() || '相手';
-    const me = settings.myName.trim() || 'ゆいね';
-
-    const initSt = customInitialState ? cloneState(customInitialState) : createInitialState(handicap);
-
-    game = {
-      gameId: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      fileId: '',
-      fileUrl: '',
-      startDateDisplay: formatNowDisplay(now),
-      fileDatePrefix: formatFileDatePrefix(now),
-      mySide: setupSide,
-      handicap: handicap,
-      isEditedStart: !!customInitialState,
-      opponentName: opp,
-      senteName: setupSide === 0 ? me : opp,
-      goteName: setupSide === 0 ? opp : me,
-      result: '途中',
-      memo: '',
-      initialState: cloneState(initSt),
-      history: [cloneState(initSt)],
-      moves: [],
-      currentIndex: 0
-    };
-
-    isFlipped = (game.mySide === 1);
-    clearSelection();
-    document.getElementById('setupModal').classList.remove('open');
-    document.getElementById('editorScreen').classList.remove('open');
-    setSaveBadge('', isGasConfigured() ? '準備完了' : '未連携');
-    renderBoardArea();
-    saveLocalDraft();
-  }
-
-  function checkLocalDraftBanner() {
-    const banner = document.getElementById('localResumeBanner');
-    try {
-      const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
-      if (!raw) { banner.style.display = 'none'; return; }
-      const d = JSON.parse(raw);
-      if (!d || !d.kifText) { banner.style.display = 'none'; return; }
-      document.getElementById('localResumeText').textContent =
-        `前回の対局（vs ${d.opponentName || '相手'}・${d.moveCount || 0}手目）`;
-      banner.style.display = 'flex';
-    } catch (_) {
-      banner.style.display = 'none';
-    }
-  }
-
-  /* =========================================================
-   * 保存済み対局の再開（GAS連携）
-   * ========================================================= */
-  async function loadSavedGamesList() {
-    const container = document.getElementById('resumeListContainer');
-    if (!isGasConfigured()) {
-      container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">設定画面（⚙）でGASのウェブアプリURLを登録すると、保存済みの対局一覧が表示されます。</p>';
-      return;
-    }
-    container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">読み込み中…</p>';
-    try {
-      const url = `${settings.gasUrl}?action=list&token=${encodeURIComponent(settings.gasToken)}`;
-      const res = await fetch(url);
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || '取得失敗');
-      cachedGames = json.games || [];
-      renderSavedGamesList();
-    } catch (err) {
-      container.innerHTML = `<p style="text-align:center;color:var(--red);font-size:13px;padding:24px 0;">読み込みに失敗しました<br>${err.message}</p>`;
-    }
-  }
-
-  function renderSavedGamesList() {
-    const container = document.getElementById('resumeListContainer');
-    const filtered = cachedGames.filter(g => {
-      if (resumeFilter === 'mid') return g.result === '途中';
-      if (resumeFilter === 'done') return g.result !== '途中';
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:28px 0;">該当する対局がありません</p>';
-      return;
-    }
-
-    container.innerHTML = '';
-    for (const g of filtered) {
-      const card = document.createElement('div');
-      card.className = 'game-card';
-
-      const chipCls = g.result === '途中' ? 'mid' : (g.result === '勝ち' ? 'win' : (g.result === '負け' ? 'lose' : ''));
-      const isHandicap = (g.handicap !== '平手' && g.handicap !== '局面編集');
-      const sLbl = isHandicap ? '下手' : '先手';
-      const gLbl = isHandicap ? '上手' : '後手';
-      const sName = g.senteName || (g.mySideLabel === '先手' || g.mySideLabel === '下手' ? settings.myName : g.opponentName);
-      const gName = g.goteName || (g.mySideLabel === '後手' || g.mySideLabel === '上手' ? settings.myName : g.opponentName);
-
-      card.innerHTML = `
-        <div class="game-card-top">
-          <span class="status-chip ${chipCls}">${g.result}</span>
-          <span class="game-date">${g.date}</span>
-        </div>
-        <div class="game-vs">☗${sLbl}：${sName} vs ☖${gLbl}：${gName}</div>
-        <div class="game-card-bottom">
-          <span class="game-sub">${g.handicap}・${g.moveCount}手目${g.memo ? ' / ' + g.memo : ''}</span>
-          <button class="btn-small ${g.result === '途中' ? '' : 'outlined'}">${g.result === '途中' ? '続きから' : '棋譜を開く'}</button>
-        </div>
-      `;
-      card.querySelector('button').addEventListener('click', () => resumeGameFromCloud(g));
-      container.appendChild(card);
-    }
-  }
-
-  async function resumeGameFromCloud(g) {
-    showToast('棋譜を読み込み中…');
-    try {
-      const url = `${settings.gasUrl}?action=load&fileId=${encodeURIComponent(g.fileId)}&token=${encodeURIComponent(settings.gasToken)}`;
-      const res = await fetch(url);
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || '読み込み失敗');
-
-      const parsed = parseKif(json.kifText, json.meta || g);
-      // 元のファイル名から日付プレフィックスを抽出して維持
-      const dateMatch = (json.fileName || '').match(/^(\d{8}_\d{4})_/);
-
-      game = {
-        gameId: g.gameId || ('g_' + Date.now()),
-        fileId: json.fileId,
-        fileUrl: json.fileUrl || '',
-        startDateDisplay: parsed.startDateDisplay,
-        fileDatePrefix: dateMatch ? dateMatch[1] : formatFileDatePrefix(),
-        mySide: parsed.mySide,
-        handicap: parsed.handicap,
-        isEditedStart: parsed.isEditedStart,
-        opponentName: parsed.opponentName,
-        senteName: parsed.senteName,
-        goteName: parsed.goteName,
-        result: parsed.result,
-        memo: parsed.memo,
-        initialState: parsed.initialState,
-        history: parsed.history,
-        moves: parsed.moves,
-        currentIndex: parsed.moves.length
-      };
-
-      isFlipped = (game.mySide === 1);
-      clearSelection();
-      document.getElementById('resumeScreen').classList.remove('open');
-      document.getElementById('setupModal').classList.remove('open');
-      setSaveBadge('saved', '読込済');
-      renderBoardArea();
-      saveLocalDraft();
-      showToast(`${game.moves.length}手目から再開しました`);
-    } catch (err) {
-      showToast('読込エラー: ' + err.message);
-    }
-  }
-
-  /* =========================================================
-   * 局面編集（40枚厳密管理）
-   * ========================================================= */
-  function getKomabakoCounts(st) {
-    const used = { K: 0, R: 0, B: 0, G: 0, S: 0, N: 0, L: 0, P: 0 };
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        const p = st.board[r][c];
-        if (p) used[p.type]++;
-      }
-    }
-    for (const o of [0, 1]) {
-      for (const t of HAND_ORDER) used[t] += st.hands[o][t];
-    }
-    const box = {};
-    for (const t of Object.keys(TOTAL_PIECES)) {
-      box[t] = Math.max(0, TOTAL_PIECES[t] - used[t]);
-    }
-    return box;
-  }
-
-  function openEditor() {
-    editorState = createInitialState('平手');
-    editorSel = null;
-    document.getElementById('editorScreen').classList.add('open');
-    renderEditor();
-  }
-
-  function renderEditor() {
-    const st = editorState;
-    document.getElementById('edTurnSente').classList.toggle('active', st.turn === 0);
-    document.getElementById('edTurnGote').classList.toggle('active', st.turn === 1);
-
-    // 座標
-    const colL = document.getElementById('edColLabels');
-    const rowL = document.getElementById('edRowLabels');
-    colL.innerHTML = '';
-    rowL.innerHTML = '';
-    for (let i = 0; i < 9; i++) {
-      const cd = document.createElement('div'); cd.textContent = 9 - i; colL.appendChild(cd);
-      const rd = document.createElement('div'); rd.textContent = KANJI_NUMS[i + 1]; rowL.appendChild(rd);
-    }
-
-    // 上下持ち駒
-    renderEditorHand(document.getElementById('edGoteHand'), 1);
-    renderEditorHand(document.getElementById('edSenteHand'), 0);
-
-    // 盤面
-    const boardEl = document.getElementById('edBoard');
-    boardEl.innerHTML = '';
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        const sq = document.createElement('div');
-        sq.className = 'sq';
-        if (editorSel && editorSel.kind === 'board' && editorSel.r === r && editorSel.c === c) {
-          sq.classList.add('selected');
-        }
-        const p = st.board[r][c];
-        if (p) {
-          const pieceEl = document.createElement('div');
-          pieceEl.className = 'piece' + (settings.pieceStyle === '2' ? ' two-char' : '');
-          if (p.promoted) {
-            pieceEl.classList.add('promoted');
-            if (settings.redPromoted) pieceEl.classList.add('red-promoted');
-          }
-          if (p.owner === 1) pieceEl.classList.add('gote-orient');
-          pieceEl.innerHTML = getPieceHtml(p);
-          sq.appendChild(pieceEl);
-        }
-        sq.addEventListener('click', () => onEditorSquareClick(r, c));
-        boardEl.appendChild(sq);
-      }
-    }
-
-    // 選択中アクションバー
-    const actEl = document.getElementById('edActions');
-    actEl.innerHTML = '';
-    if (editorSel && editorSel.kind === 'board') {
-      const p = st.board[editorSel.r][editorSel.c];
-      if (p) {
-        const bFlip = document.createElement('button');
-        bFlip.className = 'ed-act-btn';
-        bFlip.textContent = '向き反転';
-        bFlip.onclick = () => { p.owner = 1 - p.owner; renderEditor(); };
-        actEl.appendChild(bFlip);
-
-        if (p.type !== 'K' && p.type !== 'G') {
-          const bPro = document.createElement('button');
-          bPro.className = 'ed-act-btn';
-          bPro.textContent = p.promoted ? '表に戻す' : '成る';
-          bPro.onclick = () => { p.promoted = !p.promoted; renderEditor(); };
-          actEl.appendChild(bPro);
-        }
-
-        const bBox = document.createElement('button');
-        bBox.className = 'ed-act-btn';
-        bBox.textContent = '駒箱へ戻す';
-        bBox.onclick = () => {
-          st.board[editorSel.r][editorSel.c] = null;
-          editorSel = null;
-          renderEditor();
-        };
-        actEl.appendChild(bBox);
-      }
-    } else if (editorSel && editorSel.kind === 'hand') {
-      const bBox = document.createElement('button');
-      bBox.className = 'ed-act-btn';
-      bBox.textContent = '駒箱へ戻す';
-      bBox.onclick = () => {
-        st.hands[editorSel.owner][editorSel.type]--;
-        editorSel = null;
-        renderEditor();
-      };
-      actEl.appendChild(bBox);
-    } else {
-      actEl.innerHTML = '<span style="font-size:11px;color:var(--text-sub);align-self:center;">盤上・持駒・駒箱の駒をタップして移動できます</span>';
-    }
-
-    // 駒箱
-    const box = getKomabakoCounts(st);
-    const boxEl = document.getElementById('edKomabako');
-    boxEl.innerHTML = '';
-    const order = ['K', 'R', 'B', 'G', 'S', 'N', 'L', 'P'];
-    let boxTotal = 0;
-    for (const t of order) {
-      const cnt = box[t];
-      boxTotal += cnt;
-      if (cnt <= 0) continue;
-      const el = document.createElement('div');
-      el.className = 'hand-piece';
-      if (editorSel && editorSel.kind === 'box' && editorSel.type === t) el.classList.add('selected');
-      el.innerHTML = PIECE_DISPLAY_1[t][0];
-      if (cnt > 1) {
-        const badge = document.createElement('span');
-        badge.className = 'hand-count';
-        badge.textContent = cnt;
-        el.appendChild(badge);
-      }
-      el.addEventListener('click', () => {
-        if (editorSel && editorSel.kind === 'box' && editorSel.type === t) editorSel = null;
-        else editorSel = { kind: 'box', type: t };
-        renderEditor();
-      });
-      boxEl.appendChild(el);
-    }
-    if (boxTotal === 0) {
-      boxEl.innerHTML = '<span class="hand-empty">すべて配置済み</span>';
-    }
-    document.getElementById('edKomabakoCount').textContent = `残り${boxTotal}枚`;
-  }
-
-  function renderEditorHand(container, owner) {
-    container.innerHTML = '';
-    const hand = editorState.hands[owner];
-    let any = false;
-    for (const t of HAND_ORDER) {
-      if (hand[t] <= 0) continue;
-      any = true;
-      const el = document.createElement('div');
-      el.className = 'hand-piece';
-      if (editorSel && editorSel.kind === 'hand' && editorSel.owner === owner && editorSel.type === t) {
-        el.classList.add('selected');
-      }
-      el.innerHTML = PIECE_DISPLAY_1[t][owner];
-      if (hand[t] > 1) {
-        const b = document.createElement('span');
-        b.className = 'hand-count';
-        b.textContent = hand[t];
-        el.appendChild(b);
-      }
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        if (editorSel && editorSel.kind === 'hand' && editorSel.owner === owner && editorSel.type === t) {
-          editorSel = null;
-        } else {
-          editorSel = { kind: 'hand', owner, type: t };
-        }
-        renderEditor();
-      });
-      container.appendChild(el);
-    }
-    if (!any) container.innerHTML = '<span class="hand-empty">なし（選択した駒をここへ移動可）</span>';
-
-    container.onclick = () => {
-      if (!editorSel) return;
-      if (editorSel.kind === 'board') {
-        const p = editorState.board[editorSel.r][editorSel.c];
-        if (p && p.type !== 'K') {
-          editorState.board[editorSel.r][editorSel.c] = null;
-          editorState.hands[owner][p.type]++;
-          editorSel = null;
-          renderEditor();
-        } else if (p && p.type === 'K') {
-          showToast('玉は持ち駒にできません');
-        }
-      } else if (editorSel.kind === 'box') {
-        if (editorSel.type === 'K') {
-          showToast('玉は盤上に配置してください');
-          return;
-        }
-        editorState.hands[owner][editorSel.type]++;
-        const box = getKomabakoCounts(editorState);
-        if (box[editorSel.type] <= 0) editorSel = null;
-        renderEditor();
-      } else if (editorSel.kind === 'hand' && editorSel.owner !== owner) {
-        editorState.hands[editorSel.owner][editorSel.type]--;
-        editorState.hands[owner][editorSel.type]++;
-        editorSel = null;
-        renderEditor();
-      }
-    };
-  }
-
-  function onEditorSquareClick(r, c) {
-    const st = editorState;
-    const target = st.board[r][c];
-
-    if (!editorSel) {
-      if (target) editorSel = { kind: 'board', r, c };
-      renderEditor();
-      return;
-    }
-
-    if (editorSel.kind === 'board') {
-      if (editorSel.r === r && editorSel.c === c) {
-        editorSel = null;
-      } else {
-        // 移動または入れ替え
-        const src = st.board[editorSel.r][editorSel.c];
-        st.board[editorSel.r][editorSel.c] = target;
-        st.board[r][c] = src;
-        editorSel = { kind: 'board', r, c };
-      }
-      renderEditor();
-      return;
-    }
-
-    if (editorSel.kind === 'hand') {
-      if (!target) {
-        st.hands[editorSel.owner][editorSel.type]--;
-        st.board[r][c] = { owner: editorSel.owner, type: editorSel.type, promoted: false };
-        editorSel = { kind: 'board', r, c };
-        renderEditor();
-      } else {
-        editorSel = { kind: 'board', r, c };
-        renderEditor();
-      }
-      return;
-    }
-
-    if (editorSel.kind === 'box') {
-      if (!target) {
-        // 上段側(r<=3)に置いたら後手、それ以外は先手向きで仮配置（すぐ反転可能）
-        const defaultOwner = r <= 3 ? 1 : 0;
-        st.board[r][c] = { owner: defaultOwner, type: editorSel.type, promoted: false };
-        const box = getKomabakoCounts(st);
-        editorSel = (box[editorSel.type] > 0) ? editorSel : { kind: 'board', r, c };
-        renderEditor();
-      } else {
-        editorSel = { kind: 'board', r, c };
-        renderEditor();
-      }
-    }
-  }
-
-  /* =========================================================
-   * 終局モーダル・棋譜モーダル
-   * ========================================================= */
-  let selectedResult = '勝ち';
-
-  function updateFinishButtonLabel() {
-    const willMail = (selectedResult !== '途中') || settings.mailOnMid;
-    document.getElementById('btnConfirmFinish').textContent = willMail ? '保存・メール通知' : '保存する（通知なし）';
-  }
-
-  function openFinishModal() {
-    selectedResult = (game.result && game.result !== '途中') ? game.result : '勝ち';
-    document.querySelectorAll('#resultGrid .pill-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.result === selectedResult);
-    });
-    document.getElementById('memoInput').value = game.memo || '';
-    updateFinishButtonLabel();
-    document.getElementById('finishModal').classList.add('open');
-  }
-
-  function openKifModal() {
-    const listEl = document.getElementById('kifList');
-    listEl.innerHTML = '';
-
-    const row0 = document.createElement('div');
-    row0.className = 'kif-row' + (game.currentIndex === 0 ? ' current' : '');
-    row0.innerHTML = `<span class="kif-num">0</span><span>開始局面（${game.handicap}）</span>`;
-    row0.onclick = () => {
-      game.currentIndex = 0;
-      clearSelection();
-      renderBoardArea();
-      document.getElementById('kifModal').classList.remove('open');
-    };
-    listEl.appendChild(row0);
-
-    game.moves.forEach((m, idx) => {
-      const row = document.createElement('div');
-      row.className = 'kif-row' + (game.currentIndex === idx + 1 ? ' current' : '');
-      const mark = m.owner === 0 ? '☗' : '☖';
-      row.innerHTML = `<span class="kif-num">${idx + 1}</span><span>${mark} ${m.kif}</span>`;
-      row.onclick = () => {
-        game.currentIndex = idx + 1;
-        clearSelection();
-        renderBoardArea();
-        document.getElementById('kifModal').classList.remove('open');
-      };
-      listEl.appendChild(row);
-    });
-
-    const linkEl = document.getElementById('driveFileLink');
-    if (game.fileUrl) {
-      linkEl.href = game.fileUrl;
-      linkEl.style.display = 'block';
-    } else {
-      linkEl.style.display = 'none';
-    }
-
-    document.getElementById('kifModal').classList.add('open');
-  }
-
-  /* =========================================================
-   * イベント登録
-   * ========================================================= */
-  // 対局設定
-  document.getElementById('btnSideSente').onclick = () => { setupSide = 0; updateSetupPreview(); };
-  document.getElementById('btnSideGote').onclick = () => { setupSide = 1; updateSetupPreview(); };
-  document.getElementById('handicapSelect').onchange = updateSetupPreview;
-  document.getElementById('opponentInput').oninput = updateSetupPreview;
-
-  document.getElementById('btnStartGame').onclick = () => startNewGame(null);
-  document.getElementById('btnStartEditor').onclick = openEditor;
-  document.getElementById('btnCloseSetup').onclick = () => {
-    if (game.history.length === 0) startNewGame(null);
-    else document.getElementById('setupModal').classList.remove('open');
-  };
-  document.getElementById('btnOpenSetup').onclick = () => {
-    checkLocalDraftBanner();
-    updateSetupPreview();
-    document.getElementById('setupModal').classList.add('open');
-  };
-
-  // ローカル下書き再開
-  document.getElementById('btnLocalResume').onclick = () => {
-    try {
-      const d = JSON.parse(localStorage.getItem(STORAGE_DRAFT_KEY));
-      const parsed = parseKif(d.kifText, {
-        date: d.startDateDisplay,
-        opponentName: d.opponentName,
-        handicap: d.handicap,
-        result: d.result,
-        memo: d.memo,
-        senteName: d.senteName,
-        goteName: d.goteName
-      });
-      game = {
-        gameId: d.gameId || ('g_' + Date.now()),
-        fileId: d.fileId || '',
-        fileUrl: d.fileUrl || '',
-        startDateDisplay: d.startDateDisplay || parsed.startDateDisplay,
-        fileDatePrefix: d.fileDatePrefix || formatFileDatePrefix(),
-        mySide: d.mySide !== undefined ? d.mySide : parsed.mySide,
-        handicap: parsed.handicap,
-        isEditedStart: parsed.isEditedStart,
-        opponentName: d.opponentName || parsed.opponentName,
-        senteName: d.senteName || parsed.senteName,
-        goteName: d.goteName || parsed.goteName,
-        result: d.result || parsed.result,
-        memo: d.memo || parsed.memo,
-        initialState: parsed.initialState,
-        history: parsed.history,
-        moves: parsed.moves,
-        currentIndex: parsed.moves.length
-      };
-      isFlipped = (game.mySide === 1);
-      clearSelection();
-      document.getElementById('setupModal').classList.remove('open');
-      setSaveBadge(game.fileId ? 'saved' : '', game.fileId ? '自動保存済' : 'ローカル復元');
-      renderBoardArea();
-      showToast(`${game.moves.length}手目から復元しました`);
-    } catch (_) {
-      showToast('復元に失敗しました');
-    }
-  };
-
-  // 下部5ボタン
-  document.getElementById('btnBack').onclick = () => {
-    if (game.currentIndex > 0) {
-      game.currentIndex--;
-      clearSelection();
-      renderBoardArea();
-    }
-  };
-  document.getElementById('btnForward').onclick = () => {
-    if (game.currentIndex < game.moves.length) {
-      game.currentIndex++;
-      clearSelection();
-      renderBoardArea();
-    }
-  };
-  document.getElementById('btnFlip').onclick = () => {
-    isFlipped = !isFlipped;
-    renderBoardArea();
-  };
-  document.getElementById('btnKif').onclick = openKifModal;
-  document.getElementById('btnFinish').onclick = openFinishModal;
-
-  // 成／不成
-  document.getElementById('btnPromoYes').onclick = () => {
-    document.getElementById('promoModal').classList.remove('open');
-    if (pendingMove) {
-      pendingMove.promoted = true;
-      const m = pendingMove;
-      pendingMove = null;
-      attemptMove(m);
-    }
-  };
-  document.getElementById('btnPromoNo').onclick = () => {
-    document.getElementById('promoModal').classList.remove('open');
-    if (pendingMove) {
-      pendingMove.promoted = false;
-      const m = pendingMove;
-      pendingMove = null;
-      attemptMove(m);
-    }
-  };
-
-  // 手順上書き確認
-  document.getElementById('btnOverwriteYes').onclick = () => {
-    document.getElementById('overwriteModal').classList.remove('open');
-    if (pendingOverwriteAction) {
-      const fn = pendingOverwriteAction;
-      pendingOverwriteAction = null;
-      fn();
-    }
-  };
-  document.getElementById('btnOverwriteNo').onclick = () => {
-    document.getElementById('overwriteModal').classList.remove('open');
-    pendingOverwriteAction = null;
-    clearSelection();
-    renderBoardArea();
-  };
-
-  // 終局モーダル
-  document.getElementById('btnCloseFinish').onclick = () => document.getElementById('finishModal').classList.remove('open');
-  document.querySelectorAll('#resultGrid .pill-btn').forEach(btn => {
-    btn.onclick = () => {
-      selectedResult = btn.dataset.result;
-      document.querySelectorAll('#resultGrid .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
-      updateFinishButtonLabel();
-    };
-  });
-  document.getElementById('btnConfirmFinish').onclick = async () => {
-    game.result = selectedResult;
-    game.memo = document.getElementById('memoInput').value.trim();
-    saveLocalDraft();
-    document.getElementById('finishModal').classList.remove('open');
-
-    const willMail = (selectedResult !== '途中') || settings.mailOnMid;
-    const res = await scheduleCloudSave(willMail);
-    if (res && res.ok) {
-      showToast(res.mailSent ? '保存してメール通知しました！' : 'ドライブと戦績表に保存しました！');
-    }
-  };
-
-  // 棋譜モーダル
-  document.getElementById('btnCloseKif').onclick = () => document.getElementById('kifModal').classList.remove('open');
-  document.getElementById('btnCopyKif').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(generateKif());
-      showToast('KIFテキストをコピーしました');
-    } catch (_) {
-      showToast('コピーに失敗しました');
-    }
-  };
-
-  // 保存済み対局再開画面
-  document.getElementById('btnOpenResume').onclick = () => {
-    document.getElementById('resumeScreen').classList.add('open');
-    loadSavedGamesList();
-  };
-  document.getElementById('btnBackFromResume').onclick = () => document.getElementById('resumeScreen').classList.remove('open');
-  document.getElementById('btnReloadGames').onclick = loadSavedGamesList;
-  document.querySelectorAll('#resumeTabs .pill-btn').forEach(btn => {
-    btn.onclick = () => {
-      resumeFilter = btn.dataset.filter;
-      document.querySelectorAll('#resumeTabs .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
-      renderSavedGamesList();
-    };
-  });
-
-  // 局面編集画面
-  document.getElementById('btnBackFromEditor').onclick = () => document.getElementById('editorScreen').classList.remove('open');
-  document.getElementById('edTurnSente').onclick = () => { editorState.turn = 0; renderEditor(); };
-  document.getElementById('edTurnGote').onclick = () => { editorState.turn = 1; renderEditor(); };
-  document.getElementById('edPresetHirate').onclick = () => { editorState = createInitialState('平手'); editorSel = null; renderEditor(); };
-  document.getElementById('edPresetKings').onclick = () => {
-    const b = createEmptyBoard();
-    b[0][4] = { owner: 1, type: 'K', promoted: false };
-    b[8][4] = { owner: 0, type: 'K', promoted: false };
-    editorState = { board: b, hands: createEmptyHands(), turn: editorState.turn };
-    editorSel = null;
-    renderEditor();
-  };
-  document.getElementById('edPresetClear').onclick = () => {
-    editorState = { board: createEmptyBoard(), hands: createEmptyHands(), turn: editorState.turn };
-    editorSel = null;
-    renderEditor();
-  };
-  document.getElementById('btnStartFromEdited').onclick = () => startNewGame(editorState);
-
-  // 設定画面
-  const openSettings = () => {
-    applySettingsToUI();
-    document.getElementById('settingsScreen').classList.add('open');
-  };
-  document.getElementById('btnOpenSettings').onclick = openSettings;
-  document.getElementById('btnSetupSettings').onclick = openSettings;
-  document.getElementById('btnBackFromSettings').onclick = () => document.getElementById('settingsScreen').classList.remove('open');
-
-  document.querySelectorAll('#segBoardTone .seg-btn').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#segBoardTone .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-    };
-  });
-  document.querySelectorAll('#segPieceStyle .seg-btn').forEach(b => {
-    b.onclick = () => {
-      document.querySelectorAll('#segPieceStyle .seg-btn').forEach(x => x.classList.toggle('active', x === b));
-    };
-  });
-
-  document.getElementById('btnSaveSettings').onclick = () => {
-    const newName = document.getElementById('setMyName').value.trim() || 'ゆいね';
-    settings.myName = newName;
-    settings.boardTone = document.querySelector('#segBoardTone .seg-btn.active').dataset.val;
-    settings.pieceStyle = document.querySelector('#segPieceStyle .seg-btn.active').dataset.val;
-    settings.redPromoted = document.getElementById('setRedPromoted').checked;
-    settings.showLegal = document.getElementById('setShowLegal').checked;
-    settings.sound = document.getElementById('setSound').checked;
-    settings.confirmOverwrite = document.getElementById('setConfirmOverwrite').checked;
-    settings.autoSave = document.getElementById('setAutoSave').checked;
-    settings.mailOnMid = document.getElementById('setMailOnMid').checked;
-    settings.gasUrl = document.getElementById('setGasUrl').value.trim() || DEFAULT_GAS_URL;
-    settings.gasToken = document.getElementById('setGasToken').value.trim() || DEFAULT_GAS_TOKEN;
-
-    // 進行中の対局にも自分の名前変更を即時反映
-    if (game.history.length > 0) {
-      if (game.mySide === 0) game.senteName = newName;
-      else game.goteName = newName;
-    }
-
-    localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
-    applySettingsToUI();
-    document.getElementById('settingsScreen').classList.remove('open');
-    showToast('設定を保存しました');
-  };
-
-  /* =========================================================
-   * 初期化
-   * ========================================================= */
-  applySettingsToUI();
-  checkLocalDraftBanner();
-  // 背景用初期盤面を描画しておく
-  const bgInit = createInitialState('平手');
-  game.initialState = cloneState(bgInit);
-  game.history = [cloneState(bgInit)];
-  renderBoardArea();
-})();
-</script>
-</body>
-</html>
