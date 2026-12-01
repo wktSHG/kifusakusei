@@ -6,40 +6,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ECE7DC">
+<meta name="theme-color" content="#F8F6F0">
 <title>棋譜ノート</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 54,18 58,60 6,60 10,18' fill='%23E7DFCA' stroke='%238C7960' stroke-width='4'/><text x='32' y='45' font-size='28' text-anchor='middle' fill='%232C231B' font-family='serif' font-weight='bold'>玉</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 54,18 58,60 6,60 10,18' fill='%23F5E9CE' stroke='%238A7456' stroke-width='4'/><text x='32' y='45' font-size='28' text-anchor='middle' fill='%232F251B' font-family='serif' font-weight='bold'>玉</text></svg>">
 <style>
 :root {
-  --bg: #ECE7DC;
-  --card: #F6F3EB;
-  --card-soft: #F2EDE2;
-  --text: #3A3027;
-  --text-sub: #7A6E61;
-  --accent: #C8824B;
-  --accent-dark: #A66837;
-  --accent-soft: #EFE1D1;
-  --border: #D9D0BF;
-  --green: #5B8C6E;
-  --green-soft: #E3EDE6;
-  --red: #A84040;
-  --board-bg: #E7DFCA;
-  --board-line: #8C7960;
-  --tray-bg: #DFD5BC;
-  --piece-bg: #F7F3E8;
-  --piece-border: #CBBCA0;
-  --last-move: rgba(200, 130, 75, 0.24);
-  --selected-sq: rgba(200, 130, 75, 0.30);
-  --legal-dot: rgba(185, 118, 65, 0.48);
+  /* C：やさしいピヨ風クリーム */
+  --bg: #F8F6F0;
+  --card: #FFFFFF;
+  --card-soft: #FCFBF7;
+  --text: #342A20;
+  --text-sub: #7C7062;
+  --accent: #D49A3A;
+  --accent-dark: #B37E24;
+  --accent-soft: #FBF1DF;
+  --border: #E4DCCB;
+  --green: #5B9270;
+  --green-soft: #E8F3EC;
+  --red: #B83B3B;
+  --red-soft: #FBEAEA;
+  --board-bg: #F5E9CE;
+  --board-line: #917B5C;
+  --tray-bg: #EDE1C3;
+  --piece-bg: #FFFDF8;
+  --piece-border: #D5C39F;
+  --last-move: rgba(212, 154, 58, 0.28);
+  --selected-sq: rgba(212, 154, 58, 0.36);
+  --legal-dot: rgba(196, 138, 42, 0.52);
 }
 
 body.board-standard {
-  --board-bg: #D9C6A3;
-  --board-line: #755E42;
-  --tray-bg: #CEBA95;
-  --piece-bg: #F3EAD6;
-  --piece-border: #B39D78;
-  --last-move: rgba(190, 120, 62, 0.32);
+  --board-bg: #E8D4A8;
+  --board-line: #7B6342;
+  --tray-bg: #DFC99B;
+  --piece-bg: #FAF2DE;
+  --piece-border: #BCA478;
+  --last-move: rgba(204, 140, 44, 0.34);
 }
 
 * {
@@ -122,13 +124,13 @@ html, body {
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #DFD8CA;
+  background: #E9E2D4;
   color: var(--text-sub);
   white-space: nowrap;
 }
-.save-badge.saved { background: var(--green); color: #F7F5F0; }
-.save-badge.saving { background: var(--accent); color: #F7F5F0; }
-.save-badge.error { background: var(--red); color: #F7F5F0; }
+.save-badge.saved { background: var(--green); color: #fff; }
+.save-badge.saving { background: var(--accent); color: #fff; }
+.save-badge.error { background: var(--red); color: #fff; }
 
 /* Main Play Area */
 .play-area {
@@ -171,7 +173,7 @@ html, body {
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 8px;
-  background: #E2DACB;
+  background: #ECE5D6;
   color: var(--text);
   border: 1.5px solid transparent;
   transition: all 0.15s ease;
@@ -179,8 +181,8 @@ html, body {
 
 .nameplate.active-turn {
   background: var(--accent);
-  color: #FAF7F2;
-  box-shadow: 0 1px 4px rgba(166, 104, 55, 0.22);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(179, 126, 36, 0.25);
 }
 
 .hand-tray {
@@ -197,7 +199,7 @@ html, body {
 
 .hand-empty {
   font-size: 12px;
-  color: #8C7E6B;
+  color: #93846E;
 }
 
 .hand-piece {
@@ -226,14 +228,14 @@ html, body {
 .hand-piece.selected {
   background: var(--accent-soft);
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(200, 130, 75, 0.30);
+  box-shadow: 0 0 0 2px rgba(212, 154, 58, 0.32);
 }
 .hand-count {
   position: absolute;
   top: -5px;
   right: -5px;
   background: var(--text);
-  color: #F7F5F0;
+  color: #fff;
   font-family: -apple-system, sans-serif;
   font-size: 10px;
   font-weight: 800;
@@ -334,12 +336,12 @@ html, body {
   font-weight: 800;
   font-size: clamp(15px, 4.8vw, 21px);
   line-height: 1;
-  color: #2C231B;
+  color: #2B2118;
   background: var(--piece-bg);
   border: 1px solid var(--piece-border);
   border-radius: 4px 4px 3px 3px;
   clip-path: polygon(50% 2%, 92% 16%, 98% 98%, 2% 98%, 8% 16%);
-  box-shadow: 0 1px 1px rgba(44, 35, 27, 0.10);
+  box-shadow: 0 1px 1px rgba(43, 33, 24, 0.10);
   pointer-events: none;
 }
 
@@ -364,7 +366,7 @@ html, body {
   grid-template-columns: repeat(5, 1fr);
   gap: 7px;
   padding: 10px 10px max(18px, calc(env(safe-area-inset-bottom) + 12px));
-  background: #E4DEC9;
+  background: #EFEAE0;
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -377,11 +379,11 @@ html, body {
   gap: 3px;
   min-height: 54px;
   padding: 6px 2px;
-  border: 1px solid #CFC5B2;
+  border: 1px solid #DCD3C2;
   background: var(--card);
   color: var(--text);
   border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(58, 48, 39, 0.07);
+  box-shadow: 0 1px 2px rgba(52, 42, 32, 0.06);
   cursor: pointer;
   transition: transform 0.08s ease, background 0.12s ease;
 }
@@ -390,15 +392,15 @@ html, body {
   background: var(--accent-soft);
 }
 .nav-btn:disabled {
-  opacity: 0.38;
+  opacity: 0.36;
   box-shadow: none;
   cursor: default;
 }
 .nav-btn .ico { font-size: 20px; line-height: 1.1; font-weight: 800; }
 .nav-btn .lbl { font-size: 11px; font-weight: 800; }
 .nav-btn.finish-btn {
-  background: #EFE2D2;
-  border-color: #D4B494;
+  background: #FBF1DF;
+  border-color: #E2C58F;
   color: var(--accent-dark);
 }
 
@@ -406,7 +408,7 @@ html, body {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(42, 34, 26, 0.42);
+  background: rgba(42, 34, 24, 0.42);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: none;
@@ -425,7 +427,7 @@ html, body {
   background: var(--card-soft);
   border-radius: 20px;
   padding: 20px 18px;
-  box-shadow: 0 12px 32px rgba(42, 34, 26, 0.20);
+  box-shadow: 0 12px 32px rgba(42, 34, 24, 0.18);
   position: relative;
 }
 
@@ -449,7 +451,7 @@ html, body {
   height: 32px;
   border-radius: 50%;
   border: none;
-  background: #E2DACB;
+  background: #ECE5D6;
   color: var(--text);
   font-size: 16px;
   font-weight: 700;
@@ -486,7 +488,7 @@ html, body {
 .screen-body {
   flex: 1;
   overflow-y: auto;
-  padding: 12px 14px max(22px, env(safe-area-inset-bottom));
+  padding: 12px 14px max(24px, env(safe-area-inset-bottom));
 }
 
 /* Form Elements */
@@ -501,7 +503,7 @@ html, body {
   padding: 11px 8px;
   border-radius: 12px;
   border: 1.5px solid var(--border);
-  background: #E5DFD2;
+  background: #EFEAE0;
   color: var(--text);
   font-size: 14px;
   font-weight: 800;
@@ -511,7 +513,7 @@ html, body {
 .pill-btn.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #FAF7F2;
+  color: #fff;
 }
 
 .matchup-preview {
@@ -519,7 +521,7 @@ html, body {
   font-size: 12px;
   font-weight: 700;
   color: var(--text-sub);
-  background: #E7E0D1;
+  background: #F1EBDF;
   padding: 6px 10px;
   border-radius: 8px;
   margin-bottom: 12px;
@@ -539,6 +541,18 @@ html, body {
   color: var(--text);
 }
 
+.req-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--red);
+  background: var(--red-soft);
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 .input-box, .select-box {
   width: 100%;
   padding: 11px 12px;
@@ -552,10 +566,54 @@ html, body {
 .input-box:focus, .select-box:focus {
   border-color: var(--accent);
 }
+.input-box.input-error {
+  border-color: var(--red);
+  background: #FFF9F9;
+}
+.error-msg {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--red);
+  margin: 4px 2px 0;
+  display: none;
+}
+.error-msg.show { display: block; }
+
 .field-row .select-box {
   width: auto;
   min-width: 145px;
   padding: 9px 12px;
+}
+
+/* Opponent History Chips */
+.opp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.opp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #DFD4BF;
+  background: #F4EFE4;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.opp-chip:active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.opp-chip-del {
+  font-size: 12px;
+  color: var(--text-sub);
+  padding: 0 2px;
+  margin-left: 2px;
 }
 
 .btn-primary {
@@ -564,13 +622,25 @@ html, body {
   border: none;
   border-radius: 999px;
   background: var(--accent);
-  color: #FAF7F2;
+  color: #fff;
   font-size: 16px;
   font-weight: 800;
   cursor: pointer;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .btn-primary:active { background: var(--accent-dark); }
+
+.btn-danger {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
 
 .btn-outline {
   width: 100%;
@@ -590,7 +660,7 @@ html, body {
   padding: 11px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #E6DECE;
+  background: #EFE9DC;
   color: var(--text);
   font-size: 14px;
   font-weight: 800;
@@ -600,7 +670,7 @@ html, body {
 
 .resume-banner {
   background: var(--green-soft);
-  border: 1px solid #B7CEBF;
+  border: 1px solid #BDD7C7;
   border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 12px;
@@ -609,13 +679,13 @@ html, body {
   justify-content: space-between;
   gap: 8px;
 }
-.resume-banner span { font-size: 12px; font-weight: 700; color: #2E5740; }
+.resume-banner span { font-size: 12px; font-weight: 700; color: #2F5C41; }
 .resume-banner button {
   padding: 6px 12px;
   border: none;
   border-radius: 999px;
   background: var(--green);
-  color: #FAF7F2;
+  color: #fff;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -623,14 +693,14 @@ html, body {
 }
 
 .token-warn {
-  background: #F4E4D4;
-  border: 1px solid #D9B896;
+  background: var(--accent-soft);
+  border: 1px solid #E3C996;
   border-radius: 12px;
   padding: 9px 12px;
   margin-bottom: 12px;
   font-size: 12px;
   font-weight: 700;
-  color: #7D4B1E;
+  color: #825A16;
   display: none;
   align-items: center;
   justify-content: space-between;
@@ -641,7 +711,7 @@ html, body {
   border: none;
   border-radius: 999px;
   background: var(--accent);
-  color: #FAF7F2;
+  color: #fff;
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
@@ -675,13 +745,35 @@ html, body {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid #EAE3D5;
+  border-bottom: 1px solid #F1ECE1;
 }
 .setting-item:last-child { border-bottom: none; padding-bottom: 2px; }
 
+.lock-bar-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+}
+.lock-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  background: #EFEAE0;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
 .seg-group {
   display: inline-flex;
-  background: #E6DFD1;
+  background: #EFEAE0;
   border-radius: 10px;
   padding: 3px;
   gap: 3px;
@@ -698,7 +790,7 @@ html, body {
 }
 .seg-btn.active {
   background: var(--accent);
-  color: #FAF7F2;
+  color: #fff;
 }
 
 /* Toggle Switch */
@@ -714,7 +806,7 @@ html, body {
   position: absolute;
   cursor: pointer;
   inset: 0;
-  background: #C7BEB0;
+  background: #CFC7B9;
   transition: 0.2s;
   border-radius: 999px;
 }
@@ -725,7 +817,7 @@ html, body {
   width: 20px;
   left: 3px;
   bottom: 3px;
-  background: #FAF7F2;
+  background: #fff;
   transition: 0.2s;
   border-radius: 50%;
 }
@@ -757,12 +849,12 @@ html, body {
   font-weight: 800;
   padding: 2px 9px;
   border-radius: 999px;
-  background: #DBD3C5;
+  background: #E2DBD0;
   color: var(--text);
 }
-.status-chip.mid { background: var(--accent); color: #FAF7F2; }
-.status-chip.win { background: var(--green); color: #FAF7F2; }
-.status-chip.lose { background: #747D87; color: #FAF7F2; }
+.status-chip.mid { background: var(--accent); color: #fff; }
+.status-chip.win { background: var(--green); color: #fff; }
+.status-chip.lose { background: #747E88; color: #fff; }
 .game-date { font-size: 12px; color: var(--text-sub); }
 .game-vs { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
 .game-card-bottom {
@@ -770,14 +862,20 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 .game-sub { font-size: 12px; color: var(--text-sub); }
+.game-card-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .btn-small {
-  padding: 6px 14px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: none;
   background: var(--accent);
-  color: #FAF7F2;
+  color: #fff;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -786,6 +884,12 @@ html, body {
   background: transparent;
   border: 1.5px solid var(--accent);
   color: var(--accent-dark);
+}
+.btn-small.delete {
+  background: var(--red-soft);
+  border: 1px solid #E5B9B9;
+  color: var(--red);
+  padding: 6px 10px;
 }
 
 /* Editor Specific */
@@ -856,7 +960,7 @@ html, body {
 .kif-row {
   display: flex;
   padding: 8px 12px;
-  border-bottom: 1px solid #EAE3D5;
+  border-bottom: 1px solid #F1ECE1;
   font-size: 14px;
   cursor: pointer;
 }
@@ -870,7 +974,7 @@ html, body {
   font-size: 12px;
 }
 
-/* Promotion Dialog */
+/* Promotion & Passcode Dialogs */
 .promo-btns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -884,8 +988,8 @@ html, body {
   bottom: 92px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(58, 48, 39, 0.92);
-  color: #FAF7F2;
+  background: rgba(52, 42, 32, 0.92);
+  color: #fff;
   padding: 9px 16px;
   border-radius: 999px;
   font-size: 13px;
@@ -971,11 +1075,11 @@ html, body {
     <div class="modal-header">
       <button class="icon-btn" id="btnSetupSettings" title="設定" style="width:32px;height:32px;font-size:16px;">⚙</button>
       <h2 class="modal-title">対局設定</h2>
-      <button class="close-x" id="btnCloseSetup">✕</button>
+      <button class="close-x" id="btnCloseSetup" style="visibility:hidden;">✕</button>
     </div>
 
     <div class="token-warn" id="tokenWarnBanner">
-      <span>初回のみ「合言葉」を設定してください</span>
+      <span>初回のみ「Google連携設定」を登録してください</span>
       <button id="btnGoTokenSetting">設定を開く</button>
     </div>
 
@@ -989,7 +1093,7 @@ html, body {
       <button class="pill-btn" id="btnSideGote">☖ 自分が後手</button>
     </div>
 
-    <div class="matchup-preview" id="matchupPreview">☗ 先手：ゆいね vs ☖ 後手：相手</div>
+    <div class="matchup-preview" id="matchupPreview">☗ 先手：ゆいね vs ☖ 後手：（未入力）</div>
 
     <div class="field-row">
       <label class="field-label" for="handicapSelect">手合割</label>
@@ -1009,7 +1113,12 @@ html, body {
     </div>
 
     <div style="margin-bottom:10px;">
+      <label class="field-label" for="opponentInput" style="display:block;margin-bottom:5px;">
+        相手の名前<span class="req-badge">必須</span>
+      </label>
       <input type="text" class="input-box" id="opponentInput" placeholder="相手の名前を入力">
+      <div class="error-msg" id="opponentError">相手の名前を入力してください</div>
+      <div class="opp-chips" id="oppHistoryChips"></div>
     </div>
 
     <button class="btn-primary" id="btnStartGame">対局開始</button>
@@ -1035,7 +1144,15 @@ html, body {
     </div>
 
     <div style="margin-bottom:12px;">
-      <label class="field-label" style="display:block;margin-bottom:6px;">メモ（戦型・感想など）</label>
+      <label class="field-label" for="finishOpponentInput" style="display:block;margin-bottom:5px;">
+        相手の名前<span class="req-badge">必須</span>
+      </label>
+      <input type="text" class="input-box" id="finishOpponentInput" placeholder="相手の名前">
+      <div class="error-msg" id="finishOpponentError">相手の名前を入力してください</div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label class="field-label" for="memoInput" style="display:block;margin-bottom:5px;">メモ（戦型・感想など）</label>
       <input type="text" class="input-box" id="memoInput" placeholder="例：四間飛車、中盤の角交換">
     </div>
 
@@ -1066,7 +1183,25 @@ html, body {
   </div>
 </div>
 
-<!-- 5. 棋譜確認モーダル -->
+<!-- 5. パスコード確認モーダル（1875：Google連携設定ロック / 対局削除） -->
+<div class="overlay" id="passcodeModal" style="z-index:200;">
+  <div class="modal-card" style="max-width:330px;">
+    <div class="modal-header" style="margin-bottom:8px;">
+      <div style="width:32px;"></div>
+      <h2 class="modal-title" id="passcodeTitle">パスコード確認</h2>
+      <button class="close-x" id="btnClosePasscode">✕</button>
+    </div>
+    <p id="passcodeDesc" style="font-size:13px;color:var(--text-sub);margin:0 0 12px;line-height:1.5;"></p>
+    <input type="password" inputmode="numeric" maxlength="8" class="input-box" id="passcodeInput" placeholder="パスコードを入力" style="text-align:center;font-size:18px;letter-spacing:0.25em;">
+    <div class="error-msg" id="passcodeError" style="text-align:center;">パスコードが違います</div>
+    <div class="promo-btns" style="margin-top:14px;">
+      <button class="btn-outline" id="btnCancelPasscode" style="margin:0;">キャンセル</button>
+      <button class="btn-primary" id="btnConfirmPasscode" style="margin:0;">確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. 棋譜確認モーダル -->
 <div class="overlay" id="kifModal">
   <div class="modal-card">
     <div class="modal-header">
@@ -1080,7 +1215,7 @@ html, body {
   </div>
 </div>
 
-<!-- 6. 保存済みの対局から再開画面 -->
+<!-- 7. 保存済みの対局から再開画面 -->
 <div class="screen" id="resumeScreen">
   <div class="screen-header">
     <button class="icon-btn" id="btnBackFromResume">←</button>
@@ -1097,7 +1232,7 @@ html, body {
   </div>
 </div>
 
-<!-- 7. 局面編集画面 -->
+<!-- 8. 局面編集画面 -->
 <div class="screen" id="editorScreen">
   <div class="screen-header">
     <button class="icon-btn" id="btnBackFromEditor">←</button>
@@ -1151,7 +1286,7 @@ html, body {
   </div>
 </div>
 
-<!-- 8. 設定画面（パスコード不要） -->
+<!-- 9. 設定画面（通常設定はロックなし・Google連携のみ1875ロック） -->
 <div class="screen" id="settingsScreen">
   <div class="screen-header">
     <button class="icon-btn" id="btnBackFromSettings">←</button>
@@ -1211,15 +1346,19 @@ html, body {
       </div>
     </div>
 
-    <details class="setting-card" id="gasSettingDetails">
-      <summary style="font-size:13px;font-weight:700;color:var(--text-sub);cursor:pointer;">Google連携設定（GAS URL・合言葉）</summary>
-      <div style="margin-top:10px;">
+    <!-- パスコード1875で保護されたGoogle連携設定 -->
+    <div class="setting-card">
+      <button type="button" class="lock-bar-btn" id="btnUnlockGasSettings">
+        <span id="gasLockLabel">🔒 Google連携設定（GAS URL・合言葉）</span>
+        <span class="lock-hint" id="gasLockHint">保護者用</span>
+      </button>
+      <div id="gasLockedBody" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid #F1ECE1;">
         <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">GAS ウェブアプリURL</label>
         <input type="url" class="input-box" id="setGasUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;margin-bottom:10px;">
         <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">合言葉トークン（この端末のみに保存）</label>
-        <input type="password" class="input-box" id="setGasToken" placeholder="GASに設定した合言葉を入力" style="font-size:14px;">
+        <input type="password" class="input-box" id="setGasToken" placeholder="GASのSECRET_TOKENと同じ文字を入力" style="font-size:14px;">
       </div>
-    </details>
+    </div>
 
     <button class="btn-primary" id="btnSaveSettings">設定を保存</button>
   </div>
@@ -1234,14 +1373,15 @@ html, body {
   /* =========================================================
    * 初期設定
    * - DEFAULT_GAS_URL にGASのウェブアプリURLを貼り付けてください
-   * - DEFAULT_GAS_TOKEN はセキュリティのため空欄のままにします
-   *   （使うスマホの設定画面で1回だけ入力して保存します）
+   * - DEFAULT_GAS_TOKEN は空欄のまま（スマホの設定画面で1回入力）
    * ========================================================= */
   const DEFAULT_GAS_URL = 'ここにGASのウェブアプリURLを貼り付け';
   const DEFAULT_GAS_TOKEN = '';
+  const ADMIN_PASSCODE = '1875';
 
   const STORAGE_SETTINGS_KEY = 'shogi_kifu_settings_v1';
   const STORAGE_DRAFT_KEY = 'shogi_kifu_draft_v1';
+  const STORAGE_OPPONENTS_KEY = 'shogi_kifu_opponents_v1';
 
   const DEFAULT_SETTINGS = {
     myName: 'ゆいね',
@@ -1308,6 +1448,10 @@ html, body {
    * アプリ状態
    * ========================================================= */
   let settings = loadSettings();
+  let opponentHistory = loadOpponentHistory();
+  let hasActiveGame = false;
+  let gasUnlocked = false;
+  let passcodeCallback = null;
 
   let game = {
     gameId: '',
@@ -1391,6 +1535,125 @@ html, body {
       ngain.connect(audioCtx.destination);
       noise.start(now);
     } catch (_) {}
+  }
+
+  /* =========================================================
+   * パスコードモーダル（1875）
+   * ========================================================= */
+  function openPasscodeDialog({ title, desc, confirmLabel, danger, onSuccess }) {
+    document.getElementById('passcodeTitle').textContent = title || 'パスコード確認';
+    document.getElementById('passcodeDesc').textContent = desc || '保護者用パスコードを入力してください。';
+    const confirmBtn = document.getElementById('btnConfirmPasscode');
+    confirmBtn.textContent = confirmLabel || '確認';
+    confirmBtn.className = danger ? 'btn-danger' : 'btn-primary';
+    confirmBtn.style.margin = '0';
+
+    const input = document.getElementById('passcodeInput');
+    input.value = '';
+    input.classList.remove('input-error');
+    document.getElementById('passcodeError').classList.remove('show');
+
+    passcodeCallback = onSuccess;
+    document.getElementById('passcodeModal').classList.add('open');
+    setTimeout(() => input.focus(), 80);
+  }
+
+  function closePasscodeDialog() {
+    document.getElementById('passcodeModal').classList.remove('open');
+    passcodeCallback = null;
+  }
+
+  function submitPasscode() {
+    const input = document.getElementById('passcodeInput');
+    if (input.value.trim() === ADMIN_PASSCODE) {
+      const cb = passcodeCallback;
+      closePasscodeDialog();
+      if (cb) cb();
+    } else {
+      input.classList.add('input-error');
+      document.getElementById('passcodeError').classList.add('show');
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  /* =========================================================
+   * 相手名の履歴チップ管理
+   * ========================================================= */
+  function loadOpponentHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_OPPONENTS_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function addOpponentHistory(name) {
+    const clean = (name || '').trim();
+    if (!clean) return;
+    opponentHistory = [clean, ...opponentHistory.filter(x => x !== clean)].slice(0, 10);
+    try {
+      localStorage.setItem(STORAGE_OPPONENTS_KEY, JSON.stringify(opponentHistory));
+    } catch (_) {}
+    renderOpponentHistoryChips();
+  }
+
+  function removeOpponentHistory(name) {
+    opponentHistory = opponentHistory.filter(x => x !== name);
+    try {
+      localStorage.setItem(STORAGE_OPPONENTS_KEY, JSON.stringify(opponentHistory));
+    } catch (_) {}
+    renderOpponentHistoryChips();
+  }
+
+  function renderOpponentHistoryChips() {
+    const wrap = document.getElementById('oppHistoryChips');
+    wrap.innerHTML = '';
+    for (const name of opponentHistory) {
+      const chip = document.createElement('span');
+      chip.className = 'opp-chip';
+
+      const lbl = document.createElement('span');
+      lbl.textContent = name;
+      chip.appendChild(lbl);
+
+      const del = document.createElement('span');
+      del.className = 'opp-chip-del';
+      del.textContent = '×';
+      del.title = '履歴から削除';
+      del.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        removeOpponentHistory(name);
+      });
+      chip.appendChild(del);
+
+      chip.addEventListener('click', () => {
+        const inp = document.getElementById('opponentInput');
+        inp.value = name;
+        clearOpponentError();
+        updateSetupPreview();
+      });
+      wrap.appendChild(chip);
+    }
+  }
+
+  function clearOpponentError() {
+    document.getElementById('opponentInput').classList.remove('input-error');
+    document.getElementById('opponentError').classList.remove('show');
+  }
+
+  function validateSetupOpponent() {
+    const inp = document.getElementById('opponentInput');
+    const val = inp.value.trim();
+    if (!val) {
+      inp.classList.add('input-error');
+      document.getElementById('opponentError').classList.add('show');
+      inp.focus();
+      return null;
+    }
+    clearOpponentError();
+    return val;
   }
 
   /* =========================================================
@@ -1602,9 +1865,7 @@ html, body {
       const next = applyMoveRaw(state, {
         owner: p.owner, fromR: r, fromC: c, toR: m.r, toC: m.c, promoted: mustP
       });
-      if (!isInCheck(next.board, p.owner)) {
-        legal.push(m);
-      }
+      if (!isInCheck(next.board, p.owner)) legal.push(m);
     }
     return legal;
   }
@@ -1622,9 +1883,7 @@ html, body {
       for (let r = 0; r < 9; r++) {
         for (let c = 0; c < 9; c++) {
           const p = state.board[r][c];
-          if (p && p.owner === owner && p.type === 'P' && !p.promoted) {
-            pawnColExists[c] = true;
-          }
+          if (p && p.owner === owner && p.type === 'P' && !p.promoted) pawnColExists[c] = true;
         }
       }
     }
@@ -1670,9 +1929,7 @@ html, body {
    * ========================================================= */
   function formatMoveKif(move, prevMove) {
     const isSame = prevMove && prevMove.toR === move.toR && prevMove.toC === move.toC;
-    const dest = isSame
-      ? '同 '
-      : FULL_DIGITS[9 - move.toC] + KANJI_NUMS[move.toR + 1];
+    const dest = isSame ? '同 ' : FULL_DIGITS[9 - move.toC] + KANJI_NUMS[move.toR + 1];
 
     if (move.dropType) return `${dest}${PIECE_KIF[move.dropType]}打`;
     const key = move.piecePromotedBefore ? ('+' + move.pieceType) : move.pieceType;
@@ -1734,9 +1991,7 @@ html, body {
     lines.push(`開始日時：${game.startDateDisplay}:00`);
     lines.push(`手合割：${game.isEditedStart ? 'その他' : game.handicap}`);
 
-    if (game.isEditedStart) {
-      lines.push(...generateBodLines(game.initialState, false));
-    }
+    if (game.isEditedStart) lines.push(...generateBodLines(game.initialState, false));
 
     if (isHandicap) {
       lines.push(`下手：${game.senteName}`);
@@ -1956,7 +2211,6 @@ html, body {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || '{}');
       const merged = Object.assign({}, DEFAULT_SETTINGS, saved);
-      // コード側にURLが設定されていて端末側が未入力なら反映
       if ((!merged.gasUrl || !merged.gasUrl.startsWith('https://')) && DEFAULT_GAS_URL.startsWith('https://')) {
         merged.gasUrl = DEFAULT_GAS_URL;
       }
@@ -1972,6 +2226,15 @@ html, body {
 
   function isGasFullyReady() {
     return isGasUrlReady() && !!settings.gasToken;
+  }
+
+  function setGasLockUI(unlocked) {
+    gasUnlocked = !!unlocked;
+    document.getElementById('gasLockedBody').style.display = gasUnlocked ? 'block' : 'none';
+    document.getElementById('gasLockLabel').textContent = gasUnlocked
+      ? '🔓 Google連携設定（GAS URL・合言葉）'
+      : '🔒 Google連携設定（GAS URL・合言葉）';
+    document.getElementById('gasLockHint').textContent = gasUnlocked ? '解除中' : '保護者用';
   }
 
   function applySettingsToUI() {
@@ -1993,7 +2256,6 @@ html, body {
       b.classList.toggle('active', b.dataset.val === settings.pieceStyle);
     });
 
-    // 合言葉未設定バナーの表示制御
     const warn = document.getElementById('tokenWarnBanner');
     warn.style.display = isGasFullyReady() ? 'none' : 'flex';
 
@@ -2298,12 +2560,13 @@ html, body {
       : (isHandicap ? '上手' : '後手');
 
     const payload = {
+      action: 'save',
       token: settings.gasToken,
       gameId: game.gameId,
       fileId: game.fileId,
       startDateDisplay: game.startDateDisplay,
       fileDatePrefix: game.fileDatePrefix,
-      opponentName: game.opponentName || '相手',
+      opponentName: game.opponentName,
       senteName: game.senteName,
       goteName: game.goteName,
       mySideLabel: mySideLabel,
@@ -2354,7 +2617,7 @@ html, body {
   function updateSetupPreview() {
     const handicap = document.getElementById('handicapSelect').value;
     const isHandicap = handicap !== '平手';
-    const opp = document.getElementById('opponentInput').value.trim() || '相手';
+    const opp = document.getElementById('opponentInput').value.trim() || '（未入力）';
     const me = settings.myName.trim() || 'ゆいね';
 
     document.getElementById('btnSideSente').textContent = isHandicap ? '☗ 自分が下手（駒あり）' : '☗ 自分が先手';
@@ -2370,9 +2633,12 @@ html, body {
   }
 
   function startNewGame(customInitialState = null) {
+    const opp = validateSetupOpponent();
+    if (!opp) return;
+
+    addOpponentHistory(opp);
     const now = new Date();
     const handicap = customInitialState ? '局面編集' : document.getElementById('handicapSelect').value;
-    const opp = document.getElementById('opponentInput').value.trim() || '相手';
     const me = settings.myName.trim() || 'ゆいね';
     const initSt = customInitialState ? cloneState(customInitialState) : createInitialState(handicap);
 
@@ -2396,6 +2662,8 @@ html, body {
       currentIndex: 0
     };
 
+    hasActiveGame = true;
+    document.getElementById('btnCloseSetup').style.visibility = 'visible';
     isFlipped = (game.mySide === 1);
     clearSelection();
     document.getElementById('setupModal').classList.remove('open');
@@ -2421,12 +2689,12 @@ html, body {
   }
 
   /* =========================================================
-   * 保存済み対局の再開
+   * 保存済み対局の再開・削除
    * ========================================================= */
   async function loadSavedGamesList() {
     const container = document.getElementById('resumeListContainer');
     if (!isGasFullyReady()) {
-      container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">設定画面（⚙）の「Google連携設定」でURLと合言葉を保存すると、対局一覧が表示されます。</p>';
+      container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">設定画面（⚙）の「🔒 Google連携設定」でURLと合言葉を保存すると、対局一覧が表示されます。</p>';
       return;
     }
     container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">読み込み中…</p>';
@@ -2475,11 +2743,64 @@ html, body {
         <div class="game-vs">☗${sLbl}：${sName} vs ☖${gLbl}：${gName}</div>
         <div class="game-card-bottom">
           <span class="game-sub">${g.handicap}・${g.moveCount}手目${g.memo ? ' / ' + g.memo : ''}</span>
-          <button class="btn-small ${g.result === '途中' ? '' : 'outlined'}">${g.result === '途中' ? '続きから' : '棋譜を開く'}</button>
+          <div class="game-card-btns">
+            <button class="btn-small delete" data-act="delete">削除</button>
+            <button class="btn-small ${g.result === '途中' ? '' : 'outlined'}" data-act="open">${g.result === '途中' ? '続きから' : '棋譜を開く'}</button>
+          </div>
         </div>
       `;
-      card.querySelector('button').addEventListener('click', () => resumeGameFromCloud(g));
+
+      card.querySelector('[data-act="open"]').addEventListener('click', () => resumeGameFromCloud(g));
+      card.querySelector('[data-act="delete"]').addEventListener('click', () => {
+        openPasscodeDialog({
+          title: '対局データの削除',
+          desc: `「${g.date} vs ${g.opponentName}（${g.result}・${g.moveCount}手目）」をGoogleドライブと戦績一覧から削除します。パスコードを入力してください。`,
+          confirmLabel: '削除する',
+          danger: true,
+          onSuccess: () => deleteGameFromCloud(g)
+        });
+      });
+
       container.appendChild(card);
+    }
+  }
+
+  async function deleteGameFromCloud(g) {
+    showToast('削除しています…');
+    try {
+      const res = await fetch(settings.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'delete',
+          token: settings.gasToken,
+          fileId: g.fileId,
+          gameId: g.gameId
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || '削除失敗');
+
+      cachedGames = cachedGames.filter(item =>
+        !( (g.fileId && item.fileId === g.fileId) || (g.gameId && item.gameId === g.gameId) )
+      );
+      renderSavedGamesList();
+
+      // 削除した対局が端末下書きと同じ場合は下書きも消去
+      try {
+        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if ((g.fileId && d.fileId === g.fileId) || (g.gameId && d.gameId === g.gameId)) {
+            localStorage.removeItem(STORAGE_DRAFT_KEY);
+            checkLocalDraftBanner();
+          }
+        }
+      } catch (_) {}
+
+      showToast('ドライブと戦績一覧から削除しました');
+    } catch (err) {
+      showToast('削除エラー: ' + err.message);
     }
   }
 
@@ -2514,6 +2835,8 @@ html, body {
         currentIndex: parsed.moves.length
       };
 
+      hasActiveGame = true;
+      document.getElementById('btnCloseSetup').style.visibility = 'visible';
       isFlipped = (game.mySide === 1);
       clearSelection();
       document.getElementById('resumeScreen').classList.remove('open');
@@ -2549,6 +2872,7 @@ html, body {
   }
 
   function openEditor() {
+    if (!validateSetupOpponent()) return;
     editorState = createInitialState('平手');
     editorSel = null;
     document.getElementById('editorScreen').classList.add('open');
@@ -2778,6 +3102,10 @@ html, body {
     document.querySelectorAll('#resultGrid .pill-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.result === selectedResult);
     });
+    const oppInp = document.getElementById('finishOpponentInput');
+    oppInp.value = game.opponentName || '';
+    oppInp.classList.remove('input-error');
+    document.getElementById('finishOpponentError').classList.remove('show');
     document.getElementById('memoInput').value = game.memo || '';
     updateFinishButtonLabel();
     document.getElementById('finishModal').classList.add('open');
@@ -2829,24 +3157,26 @@ html, body {
   document.getElementById('btnSideSente').onclick = () => { setupSide = 0; updateSetupPreview(); };
   document.getElementById('btnSideGote').onclick = () => { setupSide = 1; updateSetupPreview(); };
   document.getElementById('handicapSelect').onchange = updateSetupPreview;
-  document.getElementById('opponentInput').oninput = updateSetupPreview;
+  document.getElementById('opponentInput').oninput = () => {
+    clearOpponentError();
+    updateSetupPreview();
+  };
 
   document.getElementById('btnStartGame').onclick = () => startNewGame(null);
   document.getElementById('btnStartEditor').onclick = openEditor;
   document.getElementById('btnCloseSetup').onclick = () => {
-    if (game.history.length === 0) startNewGame(null);
-    else document.getElementById('setupModal').classList.remove('open');
+    if (hasActiveGame) document.getElementById('setupModal').classList.remove('open');
   };
   document.getElementById('btnOpenSetup').onclick = () => {
     checkLocalDraftBanner();
+    renderOpponentHistoryChips();
     applySettingsToUI();
+    document.getElementById('btnCloseSetup').style.visibility = hasActiveGame ? 'visible' : 'hidden';
     document.getElementById('setupModal').classList.add('open');
   };
 
   document.getElementById('btnGoTokenSetting').onclick = () => {
-    applySettingsToUI();
-    document.getElementById('gasSettingDetails').open = true;
-    document.getElementById('settingsScreen').classList.add('open');
+    openSettingsScreen(true);
   };
 
   document.getElementById('btnLocalResume').onclick = () => {
@@ -2880,6 +3210,8 @@ html, body {
         moves: parsed.moves,
         currentIndex: parsed.moves.length
       };
+      hasActiveGame = true;
+      document.getElementById('btnCloseSetup').style.visibility = 'visible';
       isFlipped = (game.mySide === 1);
       clearSelection();
       document.getElementById('setupModal').classList.remove('open');
@@ -2891,6 +3223,7 @@ html, body {
     }
   };
 
+  // 下部5ボタン
   document.getElementById('btnBack').onclick = () => {
     if (game.currentIndex > 0) { game.currentIndex--; clearSelection(); renderBoardArea(); }
   };
@@ -2901,6 +3234,7 @@ html, body {
   document.getElementById('btnKif').onclick = openKifModal;
   document.getElementById('btnFinish').onclick = openFinishModal;
 
+  // 成／不成
   document.getElementById('btnPromoYes').onclick = () => {
     document.getElementById('promoModal').classList.remove('open');
     if (pendingMove) { pendingMove.promoted = true; const m = pendingMove; pendingMove = null; attemptMove(m); }
@@ -2910,6 +3244,7 @@ html, body {
     if (pendingMove) { pendingMove.promoted = false; const m = pendingMove; pendingMove = null; attemptMove(m); }
   };
 
+  // 手順上書き確認
   document.getElementById('btnOverwriteYes').onclick = () => {
     document.getElementById('overwriteModal').classList.remove('open');
     if (pendingOverwriteAction) { const fn = pendingOverwriteAction; pendingOverwriteAction = null; fn(); }
@@ -2921,7 +3256,20 @@ html, body {
     renderBoardArea();
   };
 
+  // パスコードモーダル
+  document.getElementById('btnClosePasscode').onclick = closePasscodeDialog;
+  document.getElementById('btnCancelPasscode').onclick = closePasscodeDialog;
+  document.getElementById('btnConfirmPasscode').onclick = submitPasscode;
+  document.getElementById('passcodeInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitPasscode();
+  });
+
+  // 終局モーダル
   document.getElementById('btnCloseFinish').onclick = () => document.getElementById('finishModal').classList.remove('open');
+  document.getElementById('finishOpponentInput').oninput = () => {
+    document.getElementById('finishOpponentInput').classList.remove('input-error');
+    document.getElementById('finishOpponentError').classList.remove('show');
+  };
   document.querySelectorAll('#resultGrid .pill-btn').forEach(btn => {
     btn.onclick = () => {
       selectedResult = btn.dataset.result;
@@ -2930,8 +3278,23 @@ html, body {
     };
   });
   document.getElementById('btnConfirmFinish').onclick = async () => {
+    const oppInp = document.getElementById('finishOpponentInput');
+    const fixedOpp = oppInp.value.trim();
+    if (!fixedOpp) {
+      oppInp.classList.add('input-error');
+      document.getElementById('finishOpponentError').classList.add('show');
+      oppInp.focus();
+      return;
+    }
+
+    game.opponentName = fixedOpp;
+    if (game.mySide === 0) game.goteName = fixedOpp;
+    else game.senteName = fixedOpp;
+    addOpponentHistory(fixedOpp);
+
     game.result = selectedResult;
     game.memo = document.getElementById('memoInput').value.trim();
+    renderBoardArea();
     saveLocalDraft();
     document.getElementById('finishModal').classList.remove('open');
 
@@ -2942,6 +3305,7 @@ html, body {
     }
   };
 
+  // 棋譜モーダル
   document.getElementById('btnCloseKif').onclick = () => document.getElementById('kifModal').classList.remove('open');
   document.getElementById('btnCopyKif').onclick = async () => {
     try {
@@ -2952,6 +3316,7 @@ html, body {
     }
   };
 
+  // 保存済み対局再開画面
   document.getElementById('btnOpenResume').onclick = () => {
     document.getElementById('resumeScreen').classList.add('open');
     loadSavedGamesList();
@@ -2966,6 +3331,7 @@ html, body {
     };
   });
 
+  // 局面編集画面
   document.getElementById('btnBackFromEditor').onclick = () => document.getElementById('editorScreen').classList.remove('open');
   document.getElementById('edTurnSente').onclick = () => { editorState.turn = 0; renderEditor(); };
   document.getElementById('edTurnGote').onclick = () => { editorState.turn = 1; renderEditor(); };
@@ -2985,13 +3351,41 @@ html, body {
   };
   document.getElementById('btnStartFromEdited').onclick = () => startNewGame(editorState);
 
-  const openSettings = () => {
+  // 設定画面
+  function openSettingsScreen(promptUnlock = false) {
+    setGasLockUI(false); // 開くたびに再ロック
     applySettingsToUI();
     document.getElementById('settingsScreen').classList.add('open');
+    if (promptUnlock) {
+      openPasscodeDialog({
+        title: 'Google連携設定',
+        desc: 'GASのURLや合言葉を確認・変更するには、パスコードを入力してください。',
+        confirmLabel: 'ロック解除',
+        danger: false,
+        onSuccess: () => setGasLockUI(true)
+      });
+    }
+  }
+  document.getElementById('btnOpenSettings').onclick = () => openSettingsScreen(false);
+  document.getElementById('btnSetupSettings').onclick = () => openSettingsScreen(false);
+  document.getElementById('btnBackFromSettings').onclick = () => {
+    setGasLockUI(false);
+    document.getElementById('settingsScreen').classList.remove('open');
   };
-  document.getElementById('btnOpenSettings').onclick = openSettings;
-  document.getElementById('btnSetupSettings').onclick = openSettings;
-  document.getElementById('btnBackFromSettings').onclick = () => document.getElementById('settingsScreen').classList.remove('open');
+
+  document.getElementById('btnUnlockGasSettings').onclick = () => {
+    if (gasUnlocked) {
+      setGasLockUI(false);
+      return;
+    }
+    openPasscodeDialog({
+      title: 'Google連携設定',
+      desc: 'GASのURLや合言葉を確認・変更するには、パスコードを入力してください。',
+      confirmLabel: 'ロック解除',
+      danger: false,
+      onSuccess: () => setGasLockUI(true)
+    });
+  };
 
   document.querySelectorAll('#segBoardTone .seg-btn').forEach(b => {
     b.onclick = () => {
@@ -3015,8 +3409,12 @@ html, body {
     settings.confirmOverwrite = document.getElementById('setConfirmOverwrite').checked;
     settings.autoSave = document.getElementById('setAutoSave').checked;
     settings.mailOnMid = document.getElementById('setMailOnMid').checked;
-    settings.gasUrl = document.getElementById('setGasUrl').value.trim() || DEFAULT_GAS_URL;
-    settings.gasToken = document.getElementById('setGasToken').value.trim();
+
+    // ロック解除されているときだけGAS設定を上書き保存
+    if (gasUnlocked) {
+      settings.gasUrl = document.getElementById('setGasUrl').value.trim() || DEFAULT_GAS_URL;
+      settings.gasToken = document.getElementById('setGasToken').value.trim();
+    }
 
     if (game.history.length > 0) {
       if (game.mySide === 0) game.senteName = newName;
@@ -3024,6 +3422,7 @@ html, body {
     }
 
     localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(settings));
+    setGasLockUI(false);
     applySettingsToUI();
     document.getElementById('settingsScreen').classList.remove('open');
     showToast('設定を保存しました');
@@ -3035,6 +3434,7 @@ html, body {
   const bgInit = createInitialState('平手');
   game.initialState = cloneState(bgInit);
   game.history = [cloneState(bgInit)];
+  renderOpponentHistoryChips();
   applySettingsToUI();
   checkLocalDraftBanner();
   renderBoardArea();
