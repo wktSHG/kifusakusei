@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#F8F6F0">
 <title>棋譜ノート</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><polygon points='32,4 54,18 58,60 6,60 10,18' fill='%23F5E9CE' stroke='%238A7456' stroke-width='4'/><text x='32' y='45' font-size='28' text-anchor='middle' fill='%232F251B' font-family='serif' font-weight='bold'>玉</text></svg>">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root {
   /* C：やさしいピヨ風クリーム */
@@ -489,6 +490,117 @@ html, body {
   flex: 1;
   overflow-y: auto;
   padding: 12px 14px max(24px, env(safe-area-inset-bottom));
+}
+
+/* Fullscreen Google Login Gate */
+.login-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 260;
+}
+.login-screen.open { display: flex; }
+
+.login-card {
+  width: 100%;
+  max-width: 370px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 26px 20px;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(42, 34, 24, 0.10);
+}
+.login-crest {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--board-bg);
+  border: 2px solid var(--board-line);
+  border-radius: 14px;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+}
+.login-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+.login-desc {
+  font-size: 13px;
+  color: var(--text-sub);
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+.gis-btn-wrap {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+.auth-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-dark);
+  min-height: 18px;
+  margin-top: 6px;
+}
+.auth-error {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--red);
+  background: var(--red-soft);
+  border: 1px solid #E5B9B9;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 10px;
+  line-height: 1.5;
+  display: none;
+}
+.auth-error.show { display: block; }
+
+.account-box {
+  background: #F6F2E9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.account-email {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  word-break: break-all;
+}
+.account-meta {
+  font-size: 11px;
+  color: var(--text-sub);
+  margin-top: 4px;
+}
+.role-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: var(--green-soft);
+  color: #2E5D40;
+}
+.role-pill.admin {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
 }
 
 /* Form Elements */
@@ -974,7 +1086,7 @@ html, body {
   font-size: 12px;
 }
 
-/* Promotion & Passcode Dialogs */
+/* Promotion & Dialogs */
 .promo-btns {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1069,6 +1181,24 @@ html, body {
   </nav>
 </div>
 
+<!-- 0. 全画面Googleログイン画面 -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-crest">玉</div>
+    <h1 class="login-title">棋譜ノート</h1>
+    <p class="login-desc" id="loginDesc">
+      許可されたGoogleアカウントでログインしてください。<br>
+      ログイン状態は最終利用日から90日間維持されます。
+    </p>
+    <div class="gis-btn-wrap" id="googleLoginBtnWrap"></div>
+    <div class="auth-status" id="loginStatusText"></div>
+    <div class="auth-error" id="loginErrorText"></div>
+    <button class="btn-beige" id="btnLoginEmergencyConfig" style="display:none;margin-top:14px;">
+      ⚙ Google連携設定を確認
+    </button>
+  </div>
+</div>
+
 <!-- 1. 対局設定モーダル -->
 <div class="overlay open" id="setupModal">
   <div class="modal-card">
@@ -1079,7 +1209,7 @@ html, body {
     </div>
 
     <div class="token-warn" id="tokenWarnBanner">
-      <span>初回のみ「Google連携設定」を登録してください</span>
+      <span>Google連携設定（URL・クライアントID）を登録してください</span>
       <button id="btnGoTokenSetting">設定を開く</button>
     </div>
 
@@ -1183,21 +1313,22 @@ html, body {
   </div>
 </div>
 
-<!-- 5. パスコード確認モーダル（1875：Google連携設定ロック / 対局削除） -->
-<div class="overlay" id="passcodeModal" style="z-index:200;">
-  <div class="modal-card" style="max-width:330px;">
+<!-- 5. 管理者Google認証モーダル（対局削除 / Google連携設定ロック解除：毎回ログイン必須） -->
+<div class="overlay" id="googleAuthModal" style="z-index:220;">
+  <div class="modal-card" style="max-width:350px;text-align:center;">
     <div class="modal-header" style="margin-bottom:8px;">
       <div style="width:32px;"></div>
-      <h2 class="modal-title" id="passcodeTitle">パスコード確認</h2>
-      <button class="close-x" id="btnClosePasscode">✕</button>
+      <h2 class="modal-title" id="googleAuthTitle">管理者Google認証</h2>
+      <button class="close-x" id="btnCloseGoogleAuth">✕</button>
     </div>
-    <p id="passcodeDesc" style="font-size:13px;color:var(--text-sub);margin:0 0 12px;line-height:1.5;"></p>
-    <input type="password" inputmode="numeric" maxlength="8" class="input-box" id="passcodeInput" placeholder="パスコードを入力" style="text-align:center;font-size:18px;letter-spacing:0.25em;">
-    <div class="error-msg" id="passcodeError" style="text-align:center;">パスコードが違います</div>
-    <div class="promo-btns" style="margin-top:14px;">
-      <button class="btn-outline" id="btnCancelPasscode" style="margin:0;">キャンセル</button>
-      <button class="btn-primary" id="btnConfirmPasscode" style="margin:0;">確認</button>
+    <p id="googleAuthDesc" style="font-size:13px;color:var(--text-sub);margin:0 0 12px;line-height:1.55;text-align:left;"></p>
+    <div style="font-size:11px;font-weight:700;color:var(--accent-dark);background:var(--accent-soft);border-radius:10px;padding:7px 10px;margin-bottom:10px;">
+      管理者アカウント（kei.nokhrn@gmail.com）でログインしてください
     </div>
+    <div class="gis-btn-wrap" id="googleAdminBtnWrap"></div>
+    <div class="auth-status" id="googleAuthStatus"></div>
+    <div class="auth-error" id="googleAuthError"></div>
+    <button class="btn-outline" id="btnCancelGoogleAuth" style="margin-top:12px;">キャンセル</button>
   </div>
 </div>
 
@@ -1286,7 +1417,7 @@ html, body {
   </div>
 </div>
 
-<!-- 9. 設定画面（通常設定はロックなし・Google連携のみ1875ロック） -->
+<!-- 9. 設定画面（通常設定はロックなし・Google連携のみ管理者Googleログイン必須） -->
 <div class="screen" id="settingsScreen">
   <div class="screen-header">
     <button class="icon-btn" id="btnBackFromSettings">←</button>
@@ -1294,6 +1425,15 @@ html, body {
     <div style="width:36px;"></div>
   </div>
   <div class="screen-body">
+    <div class="setting-card">
+      <h3>ログイン中のアカウント</h3>
+      <div class="account-box">
+        <div class="account-email" id="accountEmailText">未ログイン</div>
+        <div class="account-meta" id="accountExpiresText"></div>
+      </div>
+      <button type="button" class="btn-beige" id="btnLogout" style="margin-top:4px;">ログアウト</button>
+    </div>
+
     <div class="setting-card">
       <h3>プレイヤー</h3>
       <label class="field-label" style="display:block;margin-bottom:6px;">自分の名前</label>
@@ -1346,17 +1486,17 @@ html, body {
       </div>
     </div>
 
-    <!-- パスコード1875で保護されたGoogle連携設定 -->
+    <!-- 管理者Googleログインで保護されたGoogle連携設定 -->
     <div class="setting-card">
       <button type="button" class="lock-bar-btn" id="btnUnlockGasSettings">
-        <span id="gasLockLabel">🔒 Google連携設定（GAS URL・合言葉）</span>
-        <span class="lock-hint" id="gasLockHint">保護者用</span>
+        <span id="gasLockLabel">🔒 Google連携設定（GAS URL・クライアントID）</span>
+        <span class="lock-hint" id="gasLockHint">管理者Google認証</span>
       </button>
       <div id="gasLockedBody" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid #F1ECE1;">
         <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">GAS ウェブアプリURL</label>
         <input type="url" class="input-box" id="setGasUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;margin-bottom:10px;">
-        <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">合言葉トークン（この端末のみに保存）</label>
-        <input type="password" class="input-box" id="setGasToken" placeholder="GASのSECRET_TOKENと同じ文字を入力" style="font-size:14px;">
+        <label class="field-label" style="display:block;font-size:12px;margin-bottom:4px;">Google OAuth クライアントID</label>
+        <input type="text" class="input-box" id="setGoogleClientId" placeholder="xxxx.apps.googleusercontent.com" style="font-size:12px;">
       </div>
     </div>
 
@@ -1371,17 +1511,16 @@ html, body {
   'use strict';
 
   /* =========================================================
-   * 初期設定
-   * - DEFAULT_GAS_URL にGASのウェブアプリURLを貼り付けてください
-   * - DEFAULT_GAS_TOKEN は空欄のまま（スマホの設定画面で1回入力）
+   * 初期設定（この2行をご自身の値に書き換えてください）
    * ========================================================= */
-  const DEFAULT_GAS_URL = 'ここにGASのウェブアプリURLを貼り付け';
-  const DEFAULT_GAS_TOKEN = '';
-  const ADMIN_PASSCODE = '1875';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyB7WR9EjS3ytgWCf8KvPRhNk6lMgqk2QjGdntstVS6LZwyWhjmgm8zg6e4mUTmMIkkGg/exec';
+  const DEFAULT_GOOGLE_CLIENT_ID = '845371976716-agdsed0c2ksl1dhf090j79rrvobt4bgj.apps.googleusercontent.com';
+  const ADMIN_EMAIL = 'kei.nokhrn@gmail.com';
 
   const STORAGE_SETTINGS_KEY = 'shogi_kifu_settings_v1';
   const STORAGE_DRAFT_KEY = 'shogi_kifu_draft_v1';
   const STORAGE_OPPONENTS_KEY = 'shogi_kifu_opponents_v1';
+  const STORAGE_SESSION_KEY = 'shogi_kifu_session_v2';
 
   const DEFAULT_SETTINGS = {
     myName: 'ゆいね',
@@ -1394,7 +1533,7 @@ html, body {
     autoSave: true,
     mailOnMid: false,
     gasUrl: DEFAULT_GAS_URL,
-    gasToken: DEFAULT_GAS_TOKEN
+    googleClientId: DEFAULT_GOOGLE_CLIENT_ID
   };
 
   /* =========================================================
@@ -1448,10 +1587,16 @@ html, body {
    * アプリ状態
    * ========================================================= */
   let settings = loadSettings();
+  let session = loadSession();
   let opponentHistory = loadOpponentHistory();
   let hasActiveGame = false;
   let gasUnlocked = false;
-  let passcodeCallback = null;
+
+  // Google Identity Services 認証フロー管理
+  let gisInitializedClientId = '';
+  let activeGisFlow = 'login'; // 'login' | 'delete' | 'unlockSettings'
+  let pendingAdminDeleteTarget = null;
+  let pendingAdminOnSuccess = null;
 
   let game = {
     gameId: '',
@@ -1488,6 +1633,377 @@ html, body {
 
   let cachedGames = [];
   let resumeFilter = 'mid';
+
+  /* =========================================================
+   * セッション管理 & Google Identity Services 認証
+   * ========================================================= */
+  function loadSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
+      if (s && s.token && s.email) return s;
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveSession(nextSession) {
+    session = nextSession;
+    try {
+      if (nextSession) localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(nextSession));
+      else localStorage.removeItem(STORAGE_SESSION_KEY);
+    } catch (_) {}
+    renderAccountInfo();
+  }
+
+  function hasValidLocalSession() {
+    if (!session || !session.token) return false;
+    if (session.expiresAt && Date.now() > Number(session.expiresAt)) return false;
+    return true;
+  }
+
+  function isGasUrlReady() {
+    return settings.gasUrl && settings.gasUrl.startsWith('https://script.google.com/');
+  }
+
+  function isClientIdReady() {
+    return settings.googleClientId && settings.googleClientId.indexOf('.apps.googleusercontent.com') !== -1;
+  }
+
+  function isGasFullyReady() {
+    return isGasUrlReady() && isClientIdReady();
+  }
+
+  function decodeJwtPayload(jwt) {
+    try {
+      const parts = String(jwt || '').split('.');
+      if (parts.length < 2) return null;
+      const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+      const bin = atob(padded);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function waitForGisLibrary(timeoutMs = 10000) {
+    return new Promise((resolve, reject) => {
+      const start = Date.now();
+      const check = () => {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          resolve();
+          return;
+        }
+        if (Date.now() - start > timeoutMs) {
+          reject(new Error('Googleログイン機能の読み込みがタイムアウトしました。通信環境を確認して再読込してください。'));
+          return;
+        }
+        setTimeout(check, 120);
+      };
+      check();
+    });
+  }
+
+  async function ensureGisInitialized() {
+    if (!isClientIdReady()) {
+      throw new Error('Google OAuthクライアントIDが未設定です。');
+    }
+    await waitForGisLibrary();
+    if (gisInitializedClientId !== settings.googleClientId) {
+      window.google.accounts.id.initialize({
+        client_id: settings.googleClientId,
+        callback: handleGisCredential,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+      gisInitializedClientId = settings.googleClientId;
+    }
+    try {
+      window.google.accounts.id.disableAutoSelect();
+    } catch (_) {}
+  }
+
+  async function renderGoogleButtonInto(containerId, errorElId) {
+    const wrap = document.getElementById(containerId);
+    const errEl = document.getElementById(errorElId);
+    wrap.innerHTML = '<span style="font-size:12px;color:var(--text-sub);">Googleログインボタンを準備中…</span>';
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('show');
+    }
+    try {
+      await ensureGisInitialized();
+      wrap.innerHTML = '';
+      window.google.accounts.id.renderButton(wrap, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        width: 280,
+        text: 'signin_with',
+        locale: 'ja'
+      });
+    } catch (err) {
+      wrap.innerHTML = '';
+      if (errEl) {
+        errEl.textContent = err.message || String(err);
+        errEl.classList.add('show');
+      }
+    }
+  }
+
+  function openLoginScreen(errorMsg) {
+    activeGisFlow = 'login';
+    document.getElementById('googleAuthModal').classList.remove('open');
+    const scr = document.getElementById('loginScreen');
+    scr.classList.add('open');
+
+    const statusEl = document.getElementById('loginStatusText');
+    const errEl = document.getElementById('loginErrorText');
+    const emergBtn = document.getElementById('btnLoginEmergencyConfig');
+    statusEl.textContent = '';
+
+    if (!isGasFullyReady()) {
+      document.getElementById('googleLoginBtnWrap').innerHTML = '';
+      errEl.textContent = '初期設定が未完了です。index.html の GAS URL と Google OAuth クライアントID を設定してください。';
+      errEl.classList.add('show');
+      emergBtn.style.display = 'block';
+      return;
+    }
+
+    emergBtn.style.display = 'none';
+    renderGoogleButtonInto('googleLoginBtnWrap', 'loginErrorText').then(() => {
+      if (errorMsg) {
+        errEl.textContent = errorMsg;
+        errEl.classList.add('show');
+      }
+    });
+  }
+
+  function closeLoginScreen() {
+    document.getElementById('loginScreen').classList.remove('open');
+  }
+
+  function clearSessionAndShowLogin(message) {
+    saveSession(null);
+    cachedGames = [];
+    document.getElementById('resumeListContainer').innerHTML = '';
+    document.getElementById('resumeScreen').classList.remove('open');
+    document.getElementById('settingsScreen').classList.remove('open');
+    openLoginScreen(message);
+  }
+
+  function openAdminGoogleAuthDialog({ flow, title, desc, targetGame, onSuccess }) {
+    activeGisFlow = flow;
+    pendingAdminDeleteTarget = targetGame || null;
+    pendingAdminOnSuccess = onSuccess || null;
+
+    document.getElementById('googleAuthTitle').textContent = title || '管理者Google認証';
+    document.getElementById('googleAuthDesc').textContent = desc || '';
+    document.getElementById('googleAuthStatus').textContent = '';
+    const errEl = document.getElementById('googleAuthError');
+    errEl.textContent = '';
+    errEl.classList.remove('show');
+
+    document.getElementById('googleAuthModal').classList.add('open');
+    renderGoogleButtonInto('googleAdminBtnWrap', 'googleAuthError');
+  }
+
+  function closeAdminGoogleAuthDialog() {
+    document.getElementById('googleAuthModal').classList.remove('open');
+    pendingAdminDeleteTarget = null;
+    pendingAdminOnSuccess = null;
+    activeGisFlow = 'login';
+  }
+
+  async function handleGisCredential(response) {
+    const idToken = response && response.credential;
+    if (!idToken) return;
+
+    if (activeGisFlow === 'login') {
+      await handlePrimaryGoogleLogin(idToken);
+    } else if (activeGisFlow === 'delete') {
+      await handleAdminDeleteWithToken(idToken);
+    } else if (activeGisFlow === 'unlockSettings') {
+      await handleAdminUnlockWithToken(idToken);
+    }
+  }
+
+  async function callGasPost(payload) {
+    const res = await fetch(settings.gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  async function handlePrimaryGoogleLogin(idToken) {
+    const statusEl = document.getElementById('loginStatusText');
+    const errEl = document.getElementById('loginErrorText');
+    errEl.classList.remove('show');
+    statusEl.textContent = 'Googleアカウントを確認しています…';
+
+    try {
+      const json = await callGasPost({
+        action: 'login',
+        idToken: idToken
+      });
+      if (!json.ok) {
+        throw new Error(json.error || 'ログインに失敗しました');
+      }
+      saveSession({
+        token: json.sessionToken,
+        email: json.email,
+        isAdmin: !!json.isAdmin,
+        expiresAt: json.expiresAt,
+        expiresAtDisplay: json.expiresAtDisplay
+      });
+      statusEl.textContent = '';
+      closeLoginScreen();
+      applySettingsToUI();
+      showToast('ログインしました（' + json.email + '）');
+    } catch (err) {
+      statusEl.textContent = '';
+      errEl.textContent = err.message || '通信エラーが発生しました';
+      errEl.classList.add('show');
+    }
+  }
+
+  async function handleAdminDeleteWithToken(adminIdToken) {
+    const target = pendingAdminDeleteTarget;
+    if (!target) return;
+
+    const statusEl = document.getElementById('googleAuthStatus');
+    const errEl = document.getElementById('googleAuthError');
+    errEl.classList.remove('show');
+    statusEl.textContent = '管理者認証を確認し、削除しています…';
+
+    try {
+      const json = await callGasPost({
+        action: 'delete',
+        adminIdToken: adminIdToken,
+        fileId: target.fileId,
+        gameId: target.gameId
+      });
+      if (!json.ok) {
+        throw new Error(json.error || '削除に失敗しました');
+      }
+
+      cachedGames = cachedGames.filter(item =>
+        !((target.fileId && item.fileId === target.fileId) || (target.gameId && item.gameId === target.gameId))
+      );
+      renderSavedGamesList();
+
+      // 削除した対局が端末下書きと同じ場合は下書きも消去
+      try {
+        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if ((target.fileId && d.fileId === target.fileId) || (target.gameId && d.gameId === target.gameId)) {
+            localStorage.removeItem(STORAGE_DRAFT_KEY);
+            checkLocalDraftBanner();
+          }
+        }
+      } catch (_) {}
+
+      statusEl.textContent = '';
+      closeAdminGoogleAuthDialog();
+      showToast('ドライブと戦績一覧から削除しました');
+    } catch (err) {
+      statusEl.textContent = '';
+      errEl.textContent = err.message || '削除エラーが発生しました';
+      errEl.classList.add('show');
+    }
+  }
+
+  async function handleAdminUnlockWithToken(adminIdToken) {
+    const statusEl = document.getElementById('googleAuthStatus');
+    const errEl = document.getElementById('googleAuthError');
+    errEl.classList.remove('show');
+    statusEl.textContent = '管理者アカウントを確認しています…';
+
+    try {
+      if (isGasUrlReady()) {
+        const json = await callGasPost({
+          action: 'verifyAdmin',
+          adminIdToken: adminIdToken
+        });
+        if (!json.ok) {
+          throw new Error(json.error || '管理者認証に失敗しました');
+        }
+      } else {
+        // GAS URL未設定時のみローカルでメールアドレスを照合して設定画面を開放
+        const payload = decodeJwtPayload(adminIdToken);
+        const email = String((payload && payload.email) || '').toLowerCase();
+        if (email !== ADMIN_EMAIL.toLowerCase()) {
+          throw new Error('管理者アカウント（' + ADMIN_EMAIL + '）でログインしてください');
+        }
+      }
+
+      const cb = pendingAdminOnSuccess;
+      statusEl.textContent = '';
+      closeAdminGoogleAuthDialog();
+      if (cb) cb();
+      showToast('Google連携設定のロックを解除しました');
+    } catch (err) {
+      statusEl.textContent = '';
+      errEl.textContent = err.message || '管理者認証に失敗しました';
+      errEl.classList.add('show');
+    }
+  }
+
+  async function verifySessionInBackground() {
+    if (!isGasFullyReady() || !hasValidLocalSession()) return;
+    try {
+      const json = await callGasPost({
+        action: 'me',
+        sessionToken: session.token
+      });
+      if (json.authError) {
+        clearSessionAndShowLogin(json.error || 'ログインの有効期限が切れました。再ログインしてください。');
+        return;
+      }
+      if (json.ok) {
+        saveSession({
+          token: session.token,
+          email: json.email,
+          isAdmin: !!json.isAdmin,
+          expiresAt: json.expiresAt,
+          expiresAtDisplay: json.expiresAtDisplay
+        });
+      }
+    } catch (_) {
+      // 電波切れ等のオフライン時はローカルセッションを維持
+    }
+  }
+
+  function renderAccountInfo() {
+    const emailEl = document.getElementById('accountEmailText');
+    const expEl = document.getElementById('accountExpiresText');
+    if (session && session.email) {
+      const roleHtml = session.isAdmin
+        ? '<span class="role-pill admin">管理者</span>'
+        : '<span class="role-pill">利用メンバー</span>';
+      emailEl.innerHTML = escapeHtml(session.email) + roleHtml;
+      expEl.textContent = session.expiresAtDisplay
+        ? `有効期限：${session.expiresAtDisplay}（利用ごとに90日延長）`
+        : '有効期限：最終利用から90日間';
+    } else {
+      emailEl.textContent = '未ログイン';
+      expEl.textContent = '';
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   /* =========================================================
    * 駒音
@@ -1535,46 +2051,6 @@ html, body {
       ngain.connect(audioCtx.destination);
       noise.start(now);
     } catch (_) {}
-  }
-
-  /* =========================================================
-   * パスコードモーダル（1875）
-   * ========================================================= */
-  function openPasscodeDialog({ title, desc, confirmLabel, danger, onSuccess }) {
-    document.getElementById('passcodeTitle').textContent = title || 'パスコード確認';
-    document.getElementById('passcodeDesc').textContent = desc || '保護者用パスコードを入力してください。';
-    const confirmBtn = document.getElementById('btnConfirmPasscode');
-    confirmBtn.textContent = confirmLabel || '確認';
-    confirmBtn.className = danger ? 'btn-danger' : 'btn-primary';
-    confirmBtn.style.margin = '0';
-
-    const input = document.getElementById('passcodeInput');
-    input.value = '';
-    input.classList.remove('input-error');
-    document.getElementById('passcodeError').classList.remove('show');
-
-    passcodeCallback = onSuccess;
-    document.getElementById('passcodeModal').classList.add('open');
-    setTimeout(() => input.focus(), 80);
-  }
-
-  function closePasscodeDialog() {
-    document.getElementById('passcodeModal').classList.remove('open');
-    passcodeCallback = null;
-  }
-
-  function submitPasscode() {
-    const input = document.getElementById('passcodeInput');
-    if (input.value.trim() === ADMIN_PASSCODE) {
-      const cb = passcodeCallback;
-      closePasscodeDialog();
-      if (cb) cb();
-    } else {
-      input.classList.add('input-error');
-      document.getElementById('passcodeError').classList.add('show');
-      input.value = '';
-      input.focus();
-    }
   }
 
   /* =========================================================
@@ -2214,27 +2690,23 @@ html, body {
       if ((!merged.gasUrl || !merged.gasUrl.startsWith('https://')) && DEFAULT_GAS_URL.startsWith('https://')) {
         merged.gasUrl = DEFAULT_GAS_URL;
       }
+      if ((!merged.googleClientId || merged.googleClientId.indexOf('.apps.googleusercontent.com') === -1) &&
+          DEFAULT_GOOGLE_CLIENT_ID.indexOf('.apps.googleusercontent.com') !== -1) {
+        merged.googleClientId = DEFAULT_GOOGLE_CLIENT_ID;
+      }
       return merged;
     } catch (_) {
       return Object.assign({}, DEFAULT_SETTINGS);
     }
   }
 
-  function isGasUrlReady() {
-    return settings.gasUrl && settings.gasUrl.startsWith('https://script.google.com/');
-  }
-
-  function isGasFullyReady() {
-    return isGasUrlReady() && !!settings.gasToken;
-  }
-
   function setGasLockUI(unlocked) {
     gasUnlocked = !!unlocked;
     document.getElementById('gasLockedBody').style.display = gasUnlocked ? 'block' : 'none';
     document.getElementById('gasLockLabel').textContent = gasUnlocked
-      ? '🔓 Google連携設定（GAS URL・合言葉）'
-      : '🔒 Google連携設定（GAS URL・合言葉）';
-    document.getElementById('gasLockHint').textContent = gasUnlocked ? '解除中' : '保護者用';
+      ? '🔓 Google連携設定（GAS URL・クライアントID）'
+      : '🔒 Google連携設定（GAS URL・クライアントID）';
+    document.getElementById('gasLockHint').textContent = gasUnlocked ? '解除中' : '管理者Google認証';
   }
 
   function applySettingsToUI() {
@@ -2247,7 +2719,7 @@ html, body {
     document.getElementById('setAutoSave').checked = settings.autoSave;
     document.getElementById('setMailOnMid').checked = settings.mailOnMid;
     document.getElementById('setGasUrl').value = settings.gasUrl;
-    document.getElementById('setGasToken').value = settings.gasToken;
+    document.getElementById('setGoogleClientId').value = settings.googleClientId;
 
     document.querySelectorAll('#segBoardTone .seg-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.val === settings.boardTone);
@@ -2259,6 +2731,7 @@ html, body {
     const warn = document.getElementById('tokenWarnBanner');
     warn.style.display = isGasFullyReady() ? 'none' : 'flex';
 
+    renderAccountInfo();
     updateSetupPreview();
     if (game.history.length > 0) renderBoardArea();
   }
@@ -2523,14 +2996,13 @@ html, body {
   }
 
   function scheduleCloudSave(sendMail) {
-    if (!isGasUrlReady()) {
-      setSaveBadge('', 'URL未設定');
-      if (sendMail) showToast('⚙設定でGAS URLを入力してください');
+    if (!isGasFullyReady()) {
+      setSaveBadge('', '連携未設定');
+      if (sendMail) showToast('⚙設定でGoogle連携を設定してください');
       return;
     }
-    if (!settings.gasToken) {
-      setSaveBadge('', '合言葉未設定');
-      if (sendMail) showToast('⚙設定で合言葉トークンを入力してください');
+    if (!hasValidLocalSession()) {
+      openLoginScreen('保存するにはGoogleログインしてください。');
       return;
     }
     clearTimeout(saveTimer);
@@ -2541,7 +3013,11 @@ html, body {
 
   async function executeCloudSave(sendMail) {
     if (!isGasFullyReady()) {
-      showToast('⚙設定でGoogle連携（URL・合言葉）を設定してください');
+      showToast('⚙設定でGoogle連携を設定してください');
+      return { ok: false };
+    }
+    if (!hasValidLocalSession()) {
+      openLoginScreen('保存するにはGoogleログインしてください。');
       return { ok: false };
     }
     if (isSaving) {
@@ -2561,7 +3037,7 @@ html, body {
 
     const payload = {
       action: 'save',
-      token: settings.gasToken,
+      sessionToken: session.token,
       gameId: game.gameId,
       fileId: game.fileId,
       startDateDisplay: game.startDateDisplay,
@@ -2579,12 +3055,12 @@ html, body {
     };
 
     try {
-      const res = await fetch(settings.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json();
+      const json = await callGasPost(payload);
+      if (json.authError) {
+        setSaveBadge('error', '要再ログイン');
+        clearSessionAndShowLogin(json.error || 'ログインの有効期限が切れました。再度ログインしてください。');
+        return json;
+      }
       if (json.ok) {
         game.fileId = json.fileId || game.fileId;
         game.fileUrl = json.fileUrl || game.fileUrl;
@@ -2668,7 +3144,7 @@ html, body {
     clearSelection();
     document.getElementById('setupModal').classList.remove('open');
     document.getElementById('editorScreen').classList.remove('open');
-    setSaveBadge('', isGasFullyReady() ? '準備完了' : '合言葉未設定');
+    setSaveBadge('', isGasFullyReady() ? '準備完了' : '連携未設定');
     renderBoardArea();
     saveLocalDraft();
   }
@@ -2694,19 +3170,28 @@ html, body {
   async function loadSavedGamesList() {
     const container = document.getElementById('resumeListContainer');
     if (!isGasFullyReady()) {
-      container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">設定画面（⚙）の「🔒 Google連携設定」でURLと合言葉を保存すると、対局一覧が表示されます。</p>';
+      container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">設定画面（⚙）の「🔒 Google連携設定」を設定すると、対局一覧が表示されます。</p>';
+      return;
+    }
+    if (!hasValidLocalSession()) {
+      openLoginScreen('対局一覧を見るにはGoogleログインしてください。');
       return;
     }
     container.innerHTML = '<p style="text-align:center;color:var(--text-sub);font-size:13px;padding:24px 0;">読み込み中…</p>';
     try {
-      const url = `${settings.gasUrl}?action=list&token=${encodeURIComponent(settings.gasToken)}`;
-      const res = await fetch(url);
-      const json = await res.json();
+      const json = await callGasPost({
+        action: 'list',
+        sessionToken: session.token
+      });
+      if (json.authError) {
+        clearSessionAndShowLogin(json.error || 'ログインの有効期限が切れました。再度ログインしてください。');
+        return;
+      }
       if (!json.ok) throw new Error(json.error || '取得失敗');
       cachedGames = json.games || [];
       renderSavedGamesList();
     } catch (err) {
-      container.innerHTML = `<p style="text-align:center;color:var(--red);font-size:13px;padding:24px 0;">読み込みに失敗しました<br>${err.message}</p>`;
+      container.innerHTML = `<p style="text-align:center;color:var(--red);font-size:13px;padding:24px 0;">読み込みに失敗しました<br>${escapeHtml(err.message)}</p>`;
     }
   }
 
@@ -2737,12 +3222,12 @@ html, body {
 
       card.innerHTML = `
         <div class="game-card-top">
-          <span class="status-chip ${chipCls}">${g.result}</span>
-          <span class="game-date">${g.date}</span>
+          <span class="status-chip ${chipCls}">${escapeHtml(g.result)}</span>
+          <span class="game-date">${escapeHtml(g.date)}</span>
         </div>
-        <div class="game-vs">☗${sLbl}：${sName} vs ☖${gLbl}：${gName}</div>
+        <div class="game-vs">☗${sLbl}：${escapeHtml(sName)} vs ☖${gLbl}：${escapeHtml(gName)}</div>
         <div class="game-card-bottom">
-          <span class="game-sub">${g.handicap}・${g.moveCount}手目${g.memo ? ' / ' + g.memo : ''}</span>
+          <span class="game-sub">${escapeHtml(g.handicap)}・${g.moveCount}手目${g.memo ? ' / ' + escapeHtml(g.memo) : ''}</span>
           <div class="game-card-btns">
             <button class="btn-small delete" data-act="delete">削除</button>
             <button class="btn-small ${g.result === '途中' ? '' : 'outlined'}" data-act="open">${g.result === '途中' ? '続きから' : '棋譜を開く'}</button>
@@ -2752,12 +3237,11 @@ html, body {
 
       card.querySelector('[data-act="open"]').addEventListener('click', () => resumeGameFromCloud(g));
       card.querySelector('[data-act="delete"]').addEventListener('click', () => {
-        openPasscodeDialog({
+        openAdminGoogleAuthDialog({
+          flow: 'delete',
           title: '対局データの削除',
-          desc: `「${g.date} vs ${g.opponentName}（${g.result}・${g.moveCount}手目）」をGoogleドライブと戦績一覧から削除します。パスコードを入力してください。`,
-          confirmLabel: '削除する',
-          danger: true,
-          onSuccess: () => deleteGameFromCloud(g)
+          desc: `「${g.date} vs ${g.opponentName}（${g.result}・${g.moveCount}手目）」をGoogleドライブと戦績一覧から削除します。安全のため、削除のたびに管理者アカウントでのGoogleログインが必要です。`,
+          targetGame: g
         });
       });
 
@@ -2765,51 +3249,22 @@ html, body {
     }
   }
 
-  async function deleteGameFromCloud(g) {
-    showToast('削除しています…');
-    try {
-      const res = await fetch(settings.gasUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'delete',
-          token: settings.gasToken,
-          fileId: g.fileId,
-          gameId: g.gameId
-        })
-      });
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error || '削除失敗');
-
-      cachedGames = cachedGames.filter(item =>
-        !( (g.fileId && item.fileId === g.fileId) || (g.gameId && item.gameId === g.gameId) )
-      );
-      renderSavedGamesList();
-
-      // 削除した対局が端末下書きと同じ場合は下書きも消去
-      try {
-        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
-        if (raw) {
-          const d = JSON.parse(raw);
-          if ((g.fileId && d.fileId === g.fileId) || (g.gameId && d.gameId === g.gameId)) {
-            localStorage.removeItem(STORAGE_DRAFT_KEY);
-            checkLocalDraftBanner();
-          }
-        }
-      } catch (_) {}
-
-      showToast('ドライブと戦績一覧から削除しました');
-    } catch (err) {
-      showToast('削除エラー: ' + err.message);
-    }
-  }
-
   async function resumeGameFromCloud(g) {
+    if (!hasValidLocalSession()) {
+      openLoginScreen('棋譜を開くにはGoogleログインしてください。');
+      return;
+    }
     showToast('棋譜を読み込み中…');
     try {
-      const url = `${settings.gasUrl}?action=load&fileId=${encodeURIComponent(g.fileId)}&token=${encodeURIComponent(settings.gasToken)}`;
-      const res = await fetch(url);
-      const json = await res.json();
+      const json = await callGasPost({
+        action: 'load',
+        sessionToken: session.token,
+        fileId: g.fileId
+      });
+      if (json.authError) {
+        clearSessionAndShowLogin(json.error || 'ログインの有効期限が切れました。再度ログインしてください。');
+        return;
+      }
       if (!json.ok) throw new Error(json.error || '読み込み失敗');
 
       const parsed = parseKif(json.kifText, json.meta || g);
@@ -3117,7 +3572,7 @@ html, body {
 
     const row0 = document.createElement('div');
     row0.className = 'kif-row' + (game.currentIndex === 0 ? ' current' : '');
-    row0.innerHTML = `<span class="kif-num">0</span><span>開始局面（${game.handicap}）</span>`;
+    row0.innerHTML = `<span class="kif-num">0</span><span>開始局面（${escapeHtml(game.handicap)}）</span>`;
     row0.onclick = () => {
       game.currentIndex = 0;
       clearSelection();
@@ -3130,7 +3585,7 @@ html, body {
       const row = document.createElement('div');
       row.className = 'kif-row' + (game.currentIndex === idx + 1 ? ' current' : '');
       const mark = m.owner === 0 ? '☗' : '☖';
-      row.innerHTML = `<span class="kif-num">${idx + 1}</span><span>${mark} ${m.kif}</span>`;
+      row.innerHTML = `<span class="kif-num">${idx + 1}</span><span>${mark} ${escapeHtml(m.kif)}</span>`;
       row.onclick = () => {
         game.currentIndex = idx + 1;
         clearSelection();
@@ -3177,6 +3632,12 @@ html, body {
 
   document.getElementById('btnGoTokenSetting').onclick = () => {
     openSettingsScreen(true);
+  };
+
+  document.getElementById('btnLoginEmergencyConfig').onclick = () => {
+    closeLoginScreen();
+    openSettingsScreen(false);
+    setGasLockUI(true);
   };
 
   document.getElementById('btnLocalResume').onclick = () => {
@@ -3256,13 +3717,9 @@ html, body {
     renderBoardArea();
   };
 
-  // パスコードモーダル
-  document.getElementById('btnClosePasscode').onclick = closePasscodeDialog;
-  document.getElementById('btnCancelPasscode').onclick = closePasscodeDialog;
-  document.getElementById('btnConfirmPasscode').onclick = submitPasscode;
-  document.getElementById('passcodeInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') submitPasscode();
-  });
+  // 管理者Google認証モーダル
+  document.getElementById('btnCloseGoogleAuth').onclick = closeAdminGoogleAuthDialog;
+  document.getElementById('btnCancelGoogleAuth').onclick = closeAdminGoogleAuthDialog;
 
   // 終局モーダル
   document.getElementById('btnCloseFinish').onclick = () => document.getElementById('finishModal').classList.remove('open');
@@ -3357,20 +3814,30 @@ html, body {
     applySettingsToUI();
     document.getElementById('settingsScreen').classList.add('open');
     if (promptUnlock) {
-      openPasscodeDialog({
-        title: 'Google連携設定',
-        desc: 'GASのURLや合言葉を確認・変更するには、パスコードを入力してください。',
-        confirmLabel: 'ロック解除',
-        danger: false,
-        onSuccess: () => setGasLockUI(true)
-      });
+      requestUnlockGasSettings();
     }
   }
+
+  function requestUnlockGasSettings() {
+    if (!isClientIdReady()) {
+      // クライアントID自体が未設定の初回のみ編集可能にする
+      setGasLockUI(true);
+      return;
+    }
+    openAdminGoogleAuthDialog({
+      flow: 'unlockSettings',
+      title: 'Google連携設定',
+      desc: 'GASのURLやクライアントIDを確認・変更するには、管理者アカウントでのGoogleログインが必要です。',
+      onSuccess: () => setGasLockUI(true)
+    });
+  }
+
   document.getElementById('btnOpenSettings').onclick = () => openSettingsScreen(false);
   document.getElementById('btnSetupSettings').onclick = () => openSettingsScreen(false);
   document.getElementById('btnBackFromSettings').onclick = () => {
     setGasLockUI(false);
     document.getElementById('settingsScreen').classList.remove('open');
+    if (!hasValidLocalSession()) openLoginScreen('');
   };
 
   document.getElementById('btnUnlockGasSettings').onclick = () => {
@@ -3378,13 +3845,18 @@ html, body {
       setGasLockUI(false);
       return;
     }
-    openPasscodeDialog({
-      title: 'Google連携設定',
-      desc: 'GASのURLや合言葉を確認・変更するには、パスコードを入力してください。',
-      confirmLabel: 'ロック解除',
-      danger: false,
-      onSuccess: () => setGasLockUI(true)
-    });
+    requestUnlockGasSettings();
+  };
+
+  document.getElementById('btnLogout').onclick = async () => {
+    if (!confirm('ログアウトしますか？（次回利用時にGoogleログインが必要になります）')) return;
+    const oldToken = session && session.token;
+    if (oldToken && isGasUrlReady()) {
+      try {
+        await callGasPost({ action: 'logout', sessionToken: oldToken });
+      } catch (_) {}
+    }
+    clearSessionAndShowLogin('ログアウトしました。');
   };
 
   document.querySelectorAll('#segBoardTone .seg-btn').forEach(b => {
@@ -3410,10 +3882,11 @@ html, body {
     settings.autoSave = document.getElementById('setAutoSave').checked;
     settings.mailOnMid = document.getElementById('setMailOnMid').checked;
 
-    // ロック解除されているときだけGAS設定を上書き保存
+    // 管理者認証でロック解除されているときだけGAS設定を上書き保存
     if (gasUnlocked) {
       settings.gasUrl = document.getElementById('setGasUrl').value.trim() || DEFAULT_GAS_URL;
-      settings.gasToken = document.getElementById('setGasToken').value.trim();
+      settings.googleClientId = document.getElementById('setGoogleClientId').value.trim() || DEFAULT_GOOGLE_CLIENT_ID;
+      gisInitializedClientId = '';
     }
 
     if (game.history.length > 0) {
@@ -3426,6 +3899,10 @@ html, body {
     applySettingsToUI();
     document.getElementById('settingsScreen').classList.remove('open');
     showToast('設定を保存しました');
+
+    if (!hasValidLocalSession()) {
+      openLoginScreen('');
+    }
   };
 
   /* =========================================================
@@ -3438,6 +3915,12 @@ html, body {
   applySettingsToUI();
   checkLocalDraftBanner();
   renderBoardArea();
+
+  if (isGasFullyReady() && hasValidLocalSession()) {
+    verifySessionInBackground();
+  } else {
+    openLoginScreen('');
+  }
 })();
 </script>
 </body>
