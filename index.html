@@ -2405,7 +2405,7 @@ html, body {
    * ========================================================= */
   function formatMoveKif(move, prevMove) {
     const isSame = prevMove && prevMove.toR === move.toR && prevMove.toC === move.toC;
-    const dest = isSame ? '同 ' : FULL_DIGITS[9 - move.toC] + KANJI_NUMS[move.toR + 1];
+    const dest = isSame ? '同\u3000' : FULL_DIGITS[9 - move.toC] + KANJI_NUMS[move.toR + 1];
     if (move.dropType) return `${dest}${PIECE_KIF[move.dropType]}打`;
     const key = move.piecePromotedBefore ? ('+' + move.pieceType) : move.pieceType;
     const pName = PIECE_KIF[key];
