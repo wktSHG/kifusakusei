@@ -2411,7 +2411,6 @@ html, body {
     const pName = PIECE_KIF[key];
     let suffix = '';
     if (move.promoted) suffix = '成';
-    else if (move.canPromoteChoice) suffix = '不成';
     return `${dest}${pName}${suffix}(${9 - move.fromC}${move.fromR + 1})`;
   }
 
