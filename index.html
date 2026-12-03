@@ -2406,7 +2406,6 @@ html, body {
   function formatMoveKif(move, prevMove) {
     const isSame = prevMove && prevMove.toR === move.toR && prevMove.toC === move.toC;
     const dest = isSame ? '同 ' : FULL_DIGITS[9 - move.toC] + KANJI_NUMS[move.toR + 1];
-
     if (move.dropType) return `${dest}${PIECE_KIF[move.dropType]}打`;
     const key = move.piecePromotedBefore ? ('+' + move.pieceType) : move.pieceType;
     const pName = PIECE_KIF[key];
@@ -2457,10 +2456,10 @@ html, body {
     return lines;
   }
 
-  function generateKif() {
+function generateKif() {
     const isHandicap = (game.handicap !== '平手' && game.handicap !== '局面編集');
     const lines = [];
-    lines.push('#KIF version=2.0 encoding=UTF-8');
+    lines.push('#KIF version=2.0 encoding=Shift_JIS');
     lines.push(`#自分側：${game.mySide === 0 ? (isHandicap ? '下手' : '先手') : (isHandicap ? '上手' : '後手')}`);
     lines.push(`#勝敗：${game.result}`);
     if (game.memo) lines.push(`#メモ：${game.memo.replace(/\r?\n/g, ' ')}`);
@@ -2477,21 +2476,25 @@ html, body {
       lines.push(`後手：${game.goteName}`);
     }
 
+    const TIME_SUFFIX = '   ( 0:00/00:00:00)';
     lines.push('手数----指手---------消費時間--');
     for (let i = 0; i < game.moves.length; i++) {
-      lines.push(`${String(i + 1).padStart(4, ' ')} ${game.moves[i].kif}`);
+      lines.push(`${String(i + 1).padStart(4, ' ')} ${game.moves[i].kif}${TIME_SUFFIX}`);
     }
 
     if (game.result === '千日手') {
-      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 千日手`);
+      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 千日手${TIME_SUFFIX}`);
     } else if (game.result === '途中' && game.moves.length > 0) {
-      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 中断`);
+      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 中断${TIME_SUFFIX}`);
     } else if (game.result === '勝ち' || game.result === '負け') {
-      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 投了`);
+      lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 投了${TIME_SUFFIX}`);
     }
 
-    return lines.join('\r\n');
+    return lines.join('\r\n') + '\r\n';
   }
+
+
+  
 
   function parseKanjiNum(str) {
     if (!str) return 1;
@@ -2591,8 +2594,7 @@ html, body {
     let state = cloneState(initialState);
     let prevMove = null;
 
-    const moveRe = /^\s*(\d+)\s+([１-９同])([一二三四五六七八九 \s]?)\s*(成銀|成桂|成香|王|玉|飛|龍|竜|角|馬|金|銀|全|桂|圭|香|杏|歩|と)(不成|成|打)?(?:\((\d)(\d)\))?/;
-
+    const moveRe = /^\s*(\d+)\s+([１-９同])([一二三四五六七八九 \u3000\s]?)\s*(成銀|成桂|成香|王|玉|飛|龍|竜|角|馬|金|銀|全|桂|圭|香|杏|歩|と)(不成|成|打)?(?:\((\d)(\d)\))?/;
     for (const raw of lines) {
       if (/^\s*\d+\s+(投了|千日手|中断|持将棋|詰み|切れ負け)/.test(raw)) break;
       const m = raw.match(moveRe);
