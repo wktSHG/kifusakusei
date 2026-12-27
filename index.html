@@ -964,6 +964,7 @@ html, body {
   background: #E2DBD0;
   color: var(--text);
 }
+.status-chip.inputting { background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #E2C58F; }
 .status-chip.mid { background: var(--accent); color: #fff; }
 .status-chip.win { background: var(--green); color: #fff; }
 .status-chip.lose { background: #747E88; color: #fff; }
@@ -1270,7 +1271,7 @@ html, body {
       <button class="pill-btn active" data-result="勝ち">勝ち</button>
       <button class="pill-btn" data-result="負け">負け</button>
       <button class="pill-btn" data-result="千日手">千日手</button>
-      <button class="pill-btn" data-result="途中">途中</button>
+      <button class="pill-btn" data-result="途中">ここまでで終了</button>
     </div>
 
     <div style="margin-bottom:12px;">
@@ -1480,10 +1481,6 @@ html, body {
         <span class="field-label">1手ごとに自動保存</span>
         <label class="switch"><input type="checkbox" id="setAutoSave"><span class="slider"></span></label>
       </div>
-      <div class="setting-item">
-        <span class="field-label">「途中」時もメール通知</span>
-        <label class="switch"><input type="checkbox" id="setMailOnMid"><span class="slider"></span></label>
-      </div>
     </div>
 
     <!-- 管理者Googleログインで保護されたGoogle連携設定 -->
@@ -1531,7 +1528,6 @@ html, body {
     sound: true,
     confirmOverwrite: true,
     autoSave: true,
-    mailOnMid: false,
     gasUrl: DEFAULT_GAS_URL,
     googleClientId: DEFAULT_GOOGLE_CLIENT_ID
   };
@@ -1610,7 +1606,7 @@ html, body {
     opponentName: '',
     senteName: settings.myName,
     goteName: '相手',
-    result: '途中',
+    result: '入力中',
     memo: '',
     initialState: null,
     history: [],
@@ -2483,7 +2479,7 @@ function generateKif() {
 
     if (game.result === '千日手') {
       lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 千日手${TIME_SUFFIX}`);
-    } else if (game.result === '途中' && game.moves.length > 0) {
+    } else if ((game.result === '途中' || game.result === '入力中') && game.moves.length > 0) {
       lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 中断${TIME_SUFFIX}`);
     } else if (game.result === '勝ち' || game.result === '負け') {
       lines.push(`${String(game.moves.length + 1).padStart(4, ' ')} 投了${TIME_SUFFIX}`);
@@ -2531,7 +2527,7 @@ function generateKif() {
     let senteName = (fallbackMeta && fallbackMeta.senteName) || settings.myName;
     let goteName = (fallbackMeta && fallbackMeta.goteName) || '相手';
     let mySideHint = null;
-    let result = (fallbackMeta && fallbackMeta.result) || '途中';
+    let result = (fallbackMeta && fallbackMeta.result) || '入力中';
     let memo = (fallbackMeta && fallbackMeta.memo) || '';
     let startDateDisplay = (fallbackMeta && fallbackMeta.date) || formatNowDisplay();
 
@@ -2718,7 +2714,6 @@ function generateKif() {
     document.getElementById('setSound').checked = settings.sound;
     document.getElementById('setConfirmOverwrite').checked = settings.confirmOverwrite;
     document.getElementById('setAutoSave').checked = settings.autoSave;
-    document.getElementById('setMailOnMid').checked = settings.mailOnMid;
     document.getElementById('setGasUrl').value = settings.gasUrl;
     document.getElementById('setGoogleClientId').value = settings.googleClientId;
 
@@ -3026,7 +3021,10 @@ function generateKif() {
         saveQueued = true;
         return { ok: true };
       }
-      await new Promise(r => setTimeout(r, 800));
+      const waitStart = Date.now();
+      while (isSaving && (Date.now() - waitStart) < 10000) {
+        await new Promise(r => setTimeout(r, 250));
+      }
     }
     isSaving = true;
     setSaveBadge('saving', sendMail ? '送信中…' : '保存中…');
@@ -3065,7 +3063,7 @@ function generateKif() {
       if (json.ok) {
         game.fileId = json.fileId || game.fileId;
         game.fileUrl = json.fileUrl || game.fileUrl;
-        setSaveBadge('saved', '自動保存済');
+        setSaveBadge('saved', json.mailSent ? '保存・通知済' : '自動保存済');
         saveLocalDraft();
         return json;
       } else {
@@ -3131,7 +3129,7 @@ function generateKif() {
       opponentName: opp,
       senteName: setupSide === 0 ? me : opp,
       goteName: setupSide === 0 ? opp : me,
-      result: '途中',
+      result: '入力中',
       memo: '',
       initialState: cloneState(initSt),
       history: [cloneState(initSt)],
@@ -3198,9 +3196,10 @@ function generateKif() {
 
   function renderSavedGamesList() {
     const container = document.getElementById('resumeListContainer');
+    const isUnfinished = (res) => res === '途中' || res === '入力中';
     const filtered = cachedGames.filter(g => {
-      if (resumeFilter === 'mid') return g.result === '途中';
-      if (resumeFilter === 'done') return g.result !== '途中';
+      if (resumeFilter === 'mid') return isUnfinished(g.result);
+      if (resumeFilter === 'done') return !isUnfinished(g.result);
       return true;
     });
 
@@ -3214,7 +3213,8 @@ function generateKif() {
       const card = document.createElement('div');
       card.className = 'game-card';
 
-      const chipCls = g.result === '途中' ? 'mid' : (g.result === '勝ち' ? 'win' : (g.result === '負け' ? 'lose' : ''));
+      const isMid = isUnfinished(g.result);
+      const chipCls = g.result === '入力中' ? 'inputting' : (g.result === '途中' ? 'mid' : (g.result === '勝ち' ? 'win' : (g.result === '負け' ? 'lose' : '')));
       const isHandicap = (g.handicap !== '平手' && g.handicap !== '局面編集');
       const sLbl = isHandicap ? '下手' : '先手';
       const gLbl = isHandicap ? '上手' : '後手';
@@ -3231,7 +3231,7 @@ function generateKif() {
           <span class="game-sub">${escapeHtml(g.handicap)}・${g.moveCount}手目${g.memo ? ' / ' + escapeHtml(g.memo) : ''}</span>
           <div class="game-card-btns">
             <button class="btn-small delete" data-act="delete">削除</button>
-            <button class="btn-small ${g.result === '途中' ? '' : 'outlined'}" data-act="open">${g.result === '途中' ? '続きから' : '棋譜を開く'}</button>
+            <button class="btn-small ${isMid ? '' : 'outlined'}" data-act="open">${isMid ? '続きから' : '棋譜を開く'}</button>
           </div>
         </div>
       `;
@@ -3549,12 +3549,11 @@ function generateKif() {
   let selectedResult = '勝ち';
 
   function updateFinishButtonLabel() {
-    const willMail = (selectedResult !== '途中') || settings.mailOnMid;
-    document.getElementById('btnConfirmFinish').textContent = willMail ? '保存・メール通知' : '保存する（通知なし）';
+    document.getElementById('btnConfirmFinish').textContent = '保存・メール通知';
   }
 
   function openFinishModal() {
-    selectedResult = (game.result && game.result !== '途中') ? game.result : '勝ち';
+    selectedResult = (game.result && game.result !== '入力中') ? game.result : '勝ち';
     document.querySelectorAll('#resultGrid .pill-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.result === selectedResult);
     });
@@ -3756,8 +3755,7 @@ function generateKif() {
     saveLocalDraft();
     document.getElementById('finishModal').classList.remove('open');
 
-    const willMail = (selectedResult !== '途中') || settings.mailOnMid;
-    const res = await scheduleCloudSave(willMail);
+    const res = await scheduleCloudSave(true);
     if (res && res.ok) {
       showToast(res.mailSent ? '保存してメール通知しました！' : 'ドライブと戦績表に保存しました！');
     }
@@ -3881,7 +3879,6 @@ function generateKif() {
     settings.sound = document.getElementById('setSound').checked;
     settings.confirmOverwrite = document.getElementById('setConfirmOverwrite').checked;
     settings.autoSave = document.getElementById('setAutoSave').checked;
-    settings.mailOnMid = document.getElementById('setMailOnMid').checked;
 
     // 管理者認証でロック解除されているときだけGAS設定を上書き保存
     if (gasUnlocked) {
